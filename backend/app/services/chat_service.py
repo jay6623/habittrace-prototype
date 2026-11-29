@@ -42,8 +42,15 @@ class ChatService:
         self,
         db: Client | None,
         daily_schedule_service: DailyScheduleService | None = None,
+        *,
+        read_only: bool = False,
     ) -> None:
         self.db = db
+        # Read-only turns (Siri) may only read HabitTrace data. The tool
+        # registry refuses proposal and mutation tools, and the deterministic
+        # planning fallback is skipped. Conversation messages are still
+        # persisted: that is chat history, not planning data.
+        self.read_only = read_only
         self.context_service = CoachingContextService(db) if db else None
         self.repository = CoachRepository(db) if db else None
         self.recommender = CoachingRecommendationService()
@@ -66,6 +73,7 @@ class ChatService:
                 self.context_service,
                 self.planning_service,
                 self.coaching_daily_schedule_service,
+                read_only=read_only,
             )
             if self.context_service
             else None
@@ -557,6 +565,11 @@ allowlisted schema fields. Return only data matching the response schema."""
         conversation_id: UUID | None = None,
         timezone_name: str = "UTC",
     ) -> AsyncGenerator[str, None]:
+        if self.read_only:
+            # Acknowledged first so a client can confirm the mode was honoured
+            # before trusting anything else in the stream.
+            yield _sse({"mode": "read_only"})
+
         # Scope-check against only client-supplied context before opening a persisted
         # conversation. An off-topic turn must not load HabitTrace data merely to redirect.
         decision = await self._select_scope(message, history[-MAX_HISTORY:], timezone_name)
@@ -566,7 +579,11 @@ allowlisted schema fields. Return only data matching the response schema."""
             async for event in self._stream_scope_redirect(None, user_id):
                 yield event
             return
-        if initial_scope is None and not self._fallback_plan(message, history, timezone_name):
+        if initial_scope is None and (
+            self.read_only or not self._fallback_plan(message, history, timezone_name)
+        ):
+            # The planning fallback creates proposals, so it is never entered
+            # in read-only mode.
             async for event in self._stream_scope_redirect(None, user_id):
                 yield event
             return
@@ -705,7 +722,7 @@ allowlisted schema fields. Return only data matching the response schema."""
         # Preference mutations fail closed instead of entering this deterministic path.
         fallback_plan = (
             self._fallback_plan(message, usable_history, timezone_name)
-            if selection_failed
+            if selection_failed and not self.read_only
             else None
         )
         if context.get("scope") == "off_topic":

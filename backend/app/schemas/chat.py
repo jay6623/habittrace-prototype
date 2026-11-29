@@ -18,6 +18,10 @@ class ChatRequest(BaseModel):
     history: list[ChatMessage] = []
     conversation_id: UUID | None = None
     timezone_name: str = Field(default="UTC", min_length=1, max_length=100)
+    # Voice clients (Siri) set this so the turn can only read HabitTrace data: no
+    # preference saves, task proposals, or schedule drafts, enforced in the tool
+    # registry rather than by prompting. Conversation history is still persisted.
+    read_only: bool = False
 
 
 class PlanDraft(BaseModel):

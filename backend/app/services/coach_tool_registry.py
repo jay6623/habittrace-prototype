@@ -29,18 +29,29 @@ from .coaching_visualization_service import CoachingVisualizationService
 logger = logging.getLogger(__name__)
 
 
+READ_ONLY_TOOL_ERROR = "This action is not available in read-only mode."
+
+
 class CoachToolRegistry:
-    """Owns the coach tool allowlist and injects trusted request context."""
+    """Owns the coach tool allowlist and injects trusted request context.
+
+    With ``read_only=True`` only tools of kind ``"read"`` are advertised to the
+    LLM, and any other tool is refused at execution time regardless of how it
+    was requested. Proposal and mutation handlers are never reached.
+    """
 
     def __init__(
         self,
         context_service: CoachingContextService,
         planning_service: CoachingPlanningService | None = None,
         daily_schedule_service: CoachingDailyScheduleService | None = None,
+        *,
+        read_only: bool = False,
     ) -> None:
         self.context_service = context_service
         self.planning_service = planning_service
         self.daily_schedule_service = daily_schedule_service
+        self.read_only = read_only
         self._tools: dict[
             str,
             tuple[
@@ -121,6 +132,10 @@ class CoachToolRegistry:
             ),
         }
 
+    def allows(self, kind: str) -> bool:
+        """Whether a tool of this kind may run under the current mode."""
+        return kind == "read" or not self.read_only
+
     def definitions(self) -> list[ToolDefinition]:
         return [
             ToolDefinition(
@@ -130,6 +145,7 @@ class CoachToolRegistry:
                 kind=kind,
             )
             for name, (schema, description, kind, _handler) in self._tools.items()
+            if self.allows(kind)
         ]
 
     def execute(
@@ -146,7 +162,12 @@ class CoachToolRegistry:
             logger.warning("AI Coach requested unknown tool %r", call.name)
             return ToolResult(name=call.name, ok=False, error="Unknown tool request.")
 
-        schema, _description, _kind, handler = registered
+        schema, _description, kind, handler = registered
+        if not self.allows(kind):
+            # Enforced here, not in the prompt: a directly requested write is
+            # refused before its arguments are even validated.
+            logger.info("AI Coach tool %s refused in read-only mode", call.name)
+            return ToolResult(name=call.name, ok=False, error=READ_ONLY_TOOL_ERROR)
         try:
             arguments = schema.model_validate(call.arguments)
         except ValidationError as exc:

@@ -63,7 +63,11 @@ async def chat(
     )
 
     db = get_supabase() if is_supabase_configured() else None
-    svc = ChatService(db, _daily_schedule_service(db) if db else None)
+    svc = ChatService(
+        db,
+        _daily_schedule_service(db) if db else None,
+        read_only=body.read_only,
+    )
 
     return StreamingResponse(
         svc.stream(

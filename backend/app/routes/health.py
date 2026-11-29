@@ -26,5 +26,9 @@ def health():
         "ready": ready,
         "ml_models_loaded": ml.is_ready,
         "ai_v2_models_loaded": ai_v2_ready,
+        # Capability flag: this build honours `ChatRequest.read_only`. Voice
+        # clients check it before sending a question and refuse to proceed
+        # when it is absent.
+        "coach_read_only_supported": True,
         **configured,
     }
