@@ -7,6 +7,7 @@ import TopBar from "@/components/layout/topbar";
 import MobileNav from "@/components/mobile/mobile-nav";
 import PlanTabs from "@/components/layout/plan-tabs";
 import CoachChat from "@/components/coach-chat";
+import AppTutorial from "@/components/tutorial/app-tutorial";
 import Dialog from "@/components/ui/dialog";
 import { useAuth } from "@/app/providers";
 export default function DashboardLayout({
@@ -57,16 +58,44 @@ export default function DashboardLayout({
           {/\/dashboard\/(habits|scheduler)(\/(unlogged|generate))?$/.test(
             pathname,
           ) && <PlanTabs />}
-          {pathname.includes("/calendar") ? <>{children}<div className="mt-5"><GroupPlanUpdates key={user.id} /></div></> : <><GroupPlanUpdates key={user.id} />{children}</>}
+          {children}
+          {pathname.startsWith("/dashboard/group") && (
+            <div className="mt-5">
+              <GroupPlanUpdates key={user.id} />
+            </div>
+          )}
         </main>
       </div>
       <MobileNav />
       <button
+        type="button"
         onClick={() => setCoach(true)}
-        className="mobile-coach-launcher btn-primary fixed bottom-24 right-4 z-30 shadow-lg lg:bottom-6"
+        aria-label="Ask coach"
+        data-tutorial="ask-coach"
+        className="mobile-coach-launcher group fixed bottom-24 right-4 z-30 inline-flex items-center gap-2.5 rounded-full border border-emerald-300/40 bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.65),0_0_0_1px_rgba(15,23,42,0.12)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300/70 hover:bg-slate-900 hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.7)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:translate-y-0 lg:bottom-6 lg:right-6 lg:px-5"
       >
-        Ask coach
+        <span
+          aria-hidden="true"
+          className="grid h-7 w-7 place-items-center rounded-full bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-300/30 transition group-hover:bg-emerald-400/30"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12a7 7 0 0 1 7-7h0a7 7 0 0 1 7 7v5.2c0 .9-.7 1.6-1.6 1.6H12a7 7 0 0 1-7-7Z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9 11.5h6M9 14.5h3.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+        <span>Ask coach</span>
       </button>
+
       {coach && (
         <Dialog variant="coach" title="Plan with your coach" onClose={() => setCoach(false)}>
           <p className="mb-3 shrink-0 text-sm text-slate-500 group-data-[compact-height=true]/coach:hidden">
@@ -78,6 +107,12 @@ export default function DashboardLayout({
           </div>
         </Dialog>
       )}
+
+      <AppTutorial
+        key={user.id}
+        userId={user.id}
+        metadata={(user.user_metadata ?? {}) as Record<string, unknown>}
+      />
     </div>
   );
 }

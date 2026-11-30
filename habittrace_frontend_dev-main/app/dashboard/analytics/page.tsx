@@ -1,5 +1,6 @@
 "use client";
-import PredictionEvaluationCard from "@/components/prediction-evaluation";
+import CategoryPerformanceTable from "@/components/category-performance-table";
+import ScheduleLoadAnalysisCard from "@/components/schedule-load-analysis";
 
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -21,9 +22,13 @@ import { useDataRefresh } from "@/lib/refresh";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 import {
   getAnalyticsSummary,
+  getCategoryPerformance,
   getPersonalizedInsights,
+  getScheduleLoadAnalysis,
   type AnalyticsSummary,
+  type CategoryPerformanceRow,
   type PersonalizedInsights,
+  type ScheduleLoadAnalysis,
 } from "@/lib/api";
 import ProfileAvatar from "@/components/profile/profile-avatar";
 
@@ -97,27 +102,41 @@ export default function AnalyticsPage() {
   );
   const [data, setData] = useState<AnalyticsSummary>(FALLBACK);
   const [personalized, setPersonalized] = useState<PersonalizedInsights | null>(null);
+  const [categoryRows, setCategoryRows] = useState<CategoryPerformanceRow[]>([]);
+  const [scheduleLoad, setScheduleLoad] = useState<ScheduleLoadAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const load = useCallback((soft = false) => {
+    if (!soft) setLoading(true);
     Promise.all([
       getAnalyticsSummary(timeRange),
       getPersonalizedInsights(timeRange).catch((error) => {
         console.warn("Personalized insights API error:", error.message);
         return null;
       }),
-    ]).then(([summary, personalizedInsights]) => {
+      getCategoryPerformance(timeRange).catch((error) => {
+        console.warn("Category performance API error:", error.message);
+        return { period: timeRange, categories: [] as CategoryPerformanceRow[] };
+      }),
+      getScheduleLoadAnalysis(timeRange).catch((error) => {
+        console.warn("Schedule load API error:", error.message);
+        return null;
+      }),
+    ]).then(([summary, personalizedInsights, categoryPerformance, scheduleAnalysis]) => {
         setData(summary);
         setPersonalized(personalizedInsights);
+        setCategoryRows(categoryPerformance.categories);
+        setScheduleLoad(scheduleAnalysis);
         setApiError(null);
       })
       .catch((err) => {
         console.warn("Analytics API error:", err.message);
         setApiError("We couldn’t load your insights. Please try again.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!soft) setLoading(false);
+      });
   }, [timeRange]);
   useEffect(() => {
     const timer = setTimeout(load, 0);
@@ -369,7 +388,7 @@ export default function AnalyticsPage() {
     <div className="space-y-3 flex flex-col lg:block">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3" data-tutorial="insights-page">
           <ProfileAvatar size="md" />
           <div>
             <div className="text-xs text-slate-500">Analytics</div>
@@ -758,7 +777,14 @@ export default function AnalyticsPage() {
           </div>
         </div>
       </div>
-      <PredictionEvaluationCard />
+
+      <div className="order-3 lg:order-none">
+        <CategoryPerformanceTable rows={categoryRows} loading={loading} />
+      </div>
+
+      <div className="order-3 lg:order-none">
+        <ScheduleLoadAnalysisCard data={scheduleLoad} loading={loading} />
+      </div>
     </div>
   );
 }

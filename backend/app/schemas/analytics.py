@@ -89,3 +89,51 @@ class PersonalizedInsights(BaseModel):
     strongest_pattern: PersonalizedPattern | None = None
     pattern_to_watch: PersonalizedPattern | None = None
     recommended_experiment: dict[str, str]
+
+
+class CategoryPerformanceRow(BaseModel):
+    category: str
+    total_tasks: int
+    success_rate: float | None = None  # null when no resolved outcomes
+    start_rate: float | None = None  # null when start outcome is unknown
+    avg_duration_error_min: float | None = None  # actual − planned; null if no valid samples
+    high_priority_success_rate: float | None = None  # importance >= 4; null if none resolved
+    resolved_count: int = 0
+    start_sample_count: int = 0
+    duration_error_sample_count: int = 0
+    high_priority_count: int = 0
+
+
+class CategoryPerformance(BaseModel):
+    period: str
+    categories: list[CategoryPerformanceRow]
+
+
+class ScheduleLoadBucket(BaseModel):
+    label: str
+    success_rate: float | None = None
+    sample_count: int = 0
+
+
+class ScheduleLoadSuggestion(BaseModel):
+    kind: str  # daily_workload | scheduling_buffer | task_position
+    title: str
+    detail: str
+    value_label: str
+
+
+class ScheduleLoadAnalysis(BaseModel):
+    period: str
+    available: bool
+    reason: str | None = None
+    resolved_task_count: int
+    day_count: int
+    # Scheduled planned minutes across all plans in the period.
+    total_scheduled_minutes: int
+    # Planned minutes of successful plans (scheduled workload completed — not timer minutes).
+    total_completed_scheduled_minutes: int
+    by_daily_planned_hours: list[ScheduleLoadBucket]
+    by_gap_minutes: list[ScheduleLoadBucket]
+    by_task_position: list[ScheduleLoadBucket]
+    by_accumulated_minutes: list[ScheduleLoadBucket]
+    suggestions: list[ScheduleLoadSuggestion] = Field(default_factory=list)

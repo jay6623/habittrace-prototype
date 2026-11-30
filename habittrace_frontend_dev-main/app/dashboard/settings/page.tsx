@@ -16,6 +16,7 @@ import { useToast } from "@/components/ui/toast";
 import Dialog from "@/components/ui/dialog";
 import { syncProfileDisplayName } from "@/lib/profile";
 import { notifyDataChanged } from "@/lib/refresh";
+import { openTutorial } from "@/lib/tutorial";
 
 export default function SettingsPage() {
   const { user, displayName } = useAuth();
@@ -214,9 +215,10 @@ function Settings({
         <h1 className="text-3xl font-bold">Your preferences</h1>
         <p className="mt-2 text-slate-500">Make planning fit your day.</p>
       </header>
-      <nav aria-label="Settings sections" className="grid grid-cols-3 gap-2 lg:hidden">
+      <nav aria-label="Settings sections" className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4 lg:hidden">
         <a className="btn-secondary text-center" href="#profile-planning">Planning</a>
         <a className="btn-secondary text-center" href="#connections">Calendars</a>
+        <a className="btn-secondary text-center" href="#tutorial">Tutorial</a>
         <a className="btn-secondary text-center" href="#records">Records</a>
       </nav>
       <form id="profile-planning" onSubmit={save} className="panel space-y-5">
@@ -364,6 +366,21 @@ function Settings({
         <Link className="btn-secondary" href="/dashboard/integrations">
           Manage connections
         </Link>
+      </section>
+      <section id="tutorial" data-tutorial="settings-tutorial" className="panel">
+        <h2 className="text-lg font-semibold">Tutorial</h2>
+        <p className="my-3 text-sm text-slate-500">
+          Walk through the real app with on-screen pointers — Today, Plans,
+          Calendar, Insights, Groups, Ask coach, Levels, and Settings.
+        </p>
+        <button
+          className="btn-secondary"
+          disabled={busy || avatarBusy}
+          onClick={() => openTutorial()}
+          type="button"
+        >
+          Replay tutorial
+        </button>
       </section>
       <section id="records" className="panel">
         <h2 className="text-lg font-semibold">Your records</h2>

@@ -147,8 +147,8 @@ export default function GroupPage() {
     [userId],
   );
 
-  const loadGroups = useCallback(async () => {
-    setGroupsLoading(true);
+  const loadGroups = useCallback(async (soft = false) => {
+    if (!soft) setGroupsLoading(true);
     setGroupsError(null);
     try {
       const list = await getGroups();
@@ -163,13 +163,13 @@ export default function GroupPage() {
     } catch (caught) {
       setGroupsError(describeApiError(caught, "We couldn't load your groups."));
     } finally {
-      setGroupsLoading(false);
+      if (!soft) setGroupsLoading(false);
     }
   }, [userId]);
 
   const loadDetail = useCallback(
-    async (groupId: string) => {
-      setDetailLoading(true);
+    async (groupId: string, soft = false) => {
+      if (!soft) setDetailLoading(true);
       setDetailError(null);
       try {
         setDetail(await getGroupDetail(groupId));
@@ -188,7 +188,7 @@ export default function GroupPage() {
           describeApiError(caught, "We couldn't load this group."),
         );
       } finally {
-        setDetailLoading(false);
+        if (!soft) setDetailLoading(false);
       }
     },
     [loadGroups, selectGroup],
@@ -214,9 +214,9 @@ export default function GroupPage() {
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  const refresh = useCallback(() => {
-    void loadGroups();
-    if (selectedGroupId) void loadDetail(selectedGroupId);
+  const refresh = useCallback((soft = false) => {
+    void loadGroups(soft);
+    if (selectedGroupId) void loadDetail(selectedGroupId, soft);
   }, [loadGroups, loadDetail, selectedGroupId]);
   useDataRefresh(refresh);
 

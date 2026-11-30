@@ -31,12 +31,7 @@
         width: 64px;
         height: 64px;
         margin: 0 auto 20px;
-        display: grid;
-        place-items: center;
-        border-radius: 18px;
-        background: #0f172a;
-        color: white;
-        font-weight: 800;
+        display: block;
       }
       h1 { margin: 0; font-size: 24px; }
       p { margin: 12px 0 0; color: #475569; font-size: 15px; line-height: 1.6; }
@@ -57,7 +52,7 @@
   </head>
   <body>
     <main>
-      <div class="mark" aria-hidden="true">HT</div>
+      <img class="mark" src="/icons/habittrace-icon.svg" width="64" height="64" alt="HabitTrace" />
       <h1>You&apos;re offline</h1>
       <p>HabitTrace does not cache your private plan data on this device. Check your connection and try again.</p>
       <button type="button" onclick="window.location.reload()">Try again</button>

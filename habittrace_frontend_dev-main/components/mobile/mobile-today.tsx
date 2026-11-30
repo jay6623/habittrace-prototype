@@ -98,8 +98,8 @@ export default function MobileToday() {
 
   const today = localDateString();
 
-  const loadToday = useCallback(async () => {
-    setLoading(true);
+  const loadToday = useCallback(async (soft = false) => {
+    if (!soft) setLoading(true);
     setLoadError(null);
     try {
       const [todayTasks, active] = await Promise.all([
@@ -131,7 +131,7 @@ export default function MobileToday() {
     } catch (caught) {
       setLoadError(readableError(caught, "We couldn't load today's plans."));
     } finally {
-      setLoading(false);
+      if (!soft) setLoading(false);
     }
   }, [today]);
 
@@ -453,6 +453,7 @@ export default function MobileToday() {
 
           <button
             className="order-2 mt-3 flex min-h-11 lg:mt-4 lg:min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-950 bg-white px-4 text-base font-bold text-slate-950 transition hover:bg-slate-100"
+            data-tutorial="today-add-plan"
             onClick={() => setQuickAddOpen(true)}
             type="button"
           >

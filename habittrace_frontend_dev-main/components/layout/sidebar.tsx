@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandLogo from "@/components/brand-logo";
+import { navTutorialId } from "@/lib/tutorial";
 
 export const navigation = [
   { href: "/dashboard", label: "Today", icon: "◉" },
@@ -28,9 +30,7 @@ export default function Sidebar() {
         href="/dashboard"
         className="mb-8 flex items-center gap-3 px-2 py-3"
       >
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-950 font-bold text-white">
-          HT
-        </span>
+        <BrandLogo size={40} />
         <span className="font-bold">HabitTrace</span>
       </Link>
       <nav aria-label="Main navigation" className="space-y-2">
@@ -38,10 +38,13 @@ export default function Sidebar() {
           <Link
             key={item.href}
             href={item.href}
+            data-tutorial={navTutorialId(item.href)}
             aria-current={navActive(path, item.href) ? "page" : undefined}
             className={`flex min-h-12 items-center gap-3 rounded-xl px-4 font-medium ${navActive(path, item.href) ? "bg-slate-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}
           >
-            <span aria-hidden="true">{item.icon}</span>
+            <span aria-hidden="true" className="inline-grid w-5 shrink-0 place-items-center">
+              {item.icon}
+            </span>
             {item.label}
           </Link>
         ))}

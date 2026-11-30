@@ -36,7 +36,10 @@ export default function PlanTabs() {
   const unloggedActive = path === "/dashboard/habits/unlogged";
 
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div
+      data-tutorial="plan-tabs"
+      className="mb-4 flex flex-wrap items-center justify-between gap-3"
+    >
       <label className="min-w-0 flex-1 text-xs font-semibold text-slate-500 lg:hidden">
         Plan view
         <select className="field mt-1" value={path} onChange={(event) => router.push(event.target.value)}>

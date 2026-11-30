@@ -29,8 +29,8 @@ export default function UnloggedPlansPage() {
   const [active, setActive] = useState<Record<string, Execution>>({});
   const [outcomeError, setOutcomeError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (soft = false) => {
+    if (!soft) setLoading(true);
     setError(false);
     try {
       const [list, executions] = await Promise.all([
@@ -43,7 +43,7 @@ export default function UnloggedPlansPage() {
       setError(true);
       setTasks([]);
     } finally {
-      setLoading(false);
+      if (!soft) setLoading(false);
     }
   }, []);
 
