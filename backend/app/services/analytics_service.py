@@ -6,9 +6,40 @@ and returns chart-ready data for the frontend.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Mapping
 
 from supabase import Client
+
+HIGH_PRIORITY_IMPORTANCE = 4
+_MAX_DURATION_MIN = 720
+_MIN_SCHEDULE_RESOLVED = 10
+_MIN_SCHEDULE_BUCKET_SAMPLES = 3
+_MIN_SCHEDULE_QUALIFYING_BUCKETS = 2
+
+# (low_inclusive, high_exclusive_or_None, label)
+_DAILY_LOAD_BUCKETS: tuple[tuple[int, int | None, str], ...] = (
+    (0, 120, "Under 2h"),
+    (120, 240, "2–4h"),
+    (240, 360, "4–6h"),
+    (360, 480, "6–8h"),
+    (480, None, "8h+"),
+)
+_GAP_BUCKETS: tuple[tuple[int, int | None, str], ...] = (
+    (0, 15, "Under 15 min"),
+    (15, 30, "15–30 min"),
+    (30, 60, "30–60 min"),
+    (60, 120, "1–2h"),
+    (120, None, "Over 2h"),
+)
+_ACCUM_BUCKETS: tuple[tuple[int, int | None, str], ...] = (
+    (0, 1, "0 min before"),
+    (1, 61, "1–60 min before"),
+    (61, 121, "1–2h before"),
+    (121, 181, "2–3h before"),
+    (181, 241, "3–4h before"),
+    (241, None, "4h+ before"),
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -49,6 +80,169 @@ def _hour_bucket(hour: int) -> str:
 
 def _period_to_days(period: str) -> int:
     return {"week": 7, "month": 30, "3months": 90}.get(period, 7)
+
+
+def _parse_timestamp(value: Any) -> datetime | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def _actual_duration_minutes(execution: Mapping[str, Any]) -> float | None:
+    """Prefer reported active_minutes; else elapsed start→end. Never invent duration."""
+    if execution.get("active_minutes") is not None:
+        try:
+            minutes = float(execution["active_minutes"])
+        except (TypeError, ValueError):
+            return None
+        if 1 <= minutes <= _MAX_DURATION_MIN:
+            return minutes
+        return None
+    started = _parse_timestamp(execution.get("actual_start_time"))
+    ended = _parse_timestamp(execution.get("actual_end_time"))
+    if started is None or ended is None or ended < started:
+        return None
+    minutes = (ended - started).total_seconds() / 60
+    if 1 <= minutes <= _MAX_DURATION_MIN:
+        return minutes
+    return None
+
+
+def _latest_finished_by_task(executions: list[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    """Keep each plan's most recent finished execution (task_status set)."""
+    latest: dict[str, Mapping[str, Any]] = {}
+    for row in executions:
+        task_id = str(row.get("task_id") or "")
+        if not task_id or row.get("task_status") is None:
+            continue
+        key = (str(row.get("created_at") or ""), str(row.get("id") or ""))
+        current = latest.get(task_id)
+        if current is None or key > (
+            str(current.get("created_at") or ""),
+            str(current.get("id") or ""),
+        ):
+            latest[task_id] = row
+    return latest
+
+
+def _task_was_started(execution: Mapping[str, Any] | None) -> bool | None:
+    """True/False when evidence exists; None when start/not-start cannot be determined."""
+    if execution is None:
+        return None
+    outcome = execution.get("outcome_status")
+    if outcome == "not_started":
+        return False
+    if outcome in {"completed", "partial", "abandoned"}:
+        return True
+    if execution.get("task_status") == "success":
+        return True
+    if execution.get("actual_start_time"):
+        return True
+    if execution.get("stopped_early") is True:
+        return True
+    try:
+        if execution.get("active_minutes") is not None and float(execution["active_minutes"]) > 0:
+            return True
+    except (TypeError, ValueError):
+        pass
+    # Legacy failed row with no start evidence — unknown, not "not started".
+    return None
+
+
+def _rate(numerator: int, denominator: int) -> float | None:
+    if denominator <= 0:
+        return None
+    return round(numerator / denominator * 100, 1)
+
+
+def _planned_start_minutes(value: Any) -> int | None:
+    """Parse stored start times like '2:00 PM' / '14:30' into minutes from midnight."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip().upper()
+    for fmt in ("%I:%M %p", "%I:%M%p", "%I %p", "%H:%M", "%H:%M:%S"):
+        try:
+            parsed = datetime.strptime(text, fmt)
+            return parsed.hour * 60 + parsed.minute
+        except ValueError:
+            continue
+    return None
+
+
+def _planned_duration(task: Mapping[str, Any]) -> int:
+    try:
+        minutes = int(task.get("planned_duration_min") or 0)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, minutes)
+
+
+def _bucket_label(value: int, buckets: tuple[tuple[int, int | None, str], ...]) -> str:
+    for low, high, label in buckets:
+        if value >= low and (high is None or value < high):
+            return label
+    return buckets[-1][2]
+
+
+def _bucket_stats(events: list[tuple[str, bool]]) -> list[dict[str, Any]]:
+    """events: (bucket_label, is_success). Preserve first-seen label order."""
+    order: list[str] = []
+    totals: dict[str, int] = defaultdict(int)
+    successes: dict[str, int] = defaultdict(int)
+    for label, ok in events:
+        if label not in totals:
+            order.append(label)
+        totals[label] += 1
+        if ok:
+            successes[label] += 1
+    return [
+        {
+            "label": label,
+            "sample_count": totals[label],
+            "success_rate": _rate(successes[label], totals[label]),
+        }
+        for label in order
+    ]
+
+
+def _best_bucket_suggestion(
+    buckets: list[dict[str, Any]],
+    *,
+    kind: str,
+    title: str,
+    detail_template: str,
+) -> dict[str, str] | None:
+    eligible = [
+        b
+        for b in buckets
+        if int(b.get("sample_count") or 0) >= _MIN_SCHEDULE_BUCKET_SAMPLES
+        and b.get("success_rate") is not None
+    ]
+    if len(eligible) < 1:
+        return None
+    best = max(
+        eligible,
+        key=lambda b: (float(b["success_rate"]), int(b["sample_count"]), str(b["label"])),
+    )
+    return {
+        "kind": kind,
+        "title": title,
+        "value_label": str(best["label"]),
+        "detail": detail_template.format(
+            label=best["label"],
+            rate=best["success_rate"],
+            n=best["sample_count"],
+        ),
+    }
 
 
 def _trend_labels_and_dates(period: str):
@@ -274,6 +468,272 @@ class AnalyticsService:
                     }
                 )
             return result
+
+    def get_category_performance(self, user_id: str, period: str = "week") -> dict:
+        """Per-category read-only stats for the Insights table (same period window as summary)."""
+        days = _period_to_days(period)
+        since = (date.today() - timedelta(days=days - 1)).isoformat()
+
+        tasks: list[dict] = (
+            self.db.table("tasks")
+            .select("*")
+            .eq("user_id", user_id)
+            .gte("planned_date", since)
+            .execute()
+        ).data or []
+
+        task_ids = [str(t["id"]) for t in tasks if t.get("id")]
+        execs: list[dict] = []
+        if task_ids:
+            execs = (
+                self.db.table("executions")
+                .select("*")
+                .eq("user_id", user_id)
+                .in_("task_id", task_ids)
+                .execute()
+            ).data or []
+
+        latest = _latest_finished_by_task(execs)
+        by_category: dict[str, list[dict]] = defaultdict(list)
+        for task in tasks:
+            category = str(task.get("task_category") or "Other")
+            by_category[category].append(task)
+
+        rows: list[dict] = []
+        for category in sorted(by_category):
+            category_tasks = by_category[category]
+            resolved = 0
+            success = 0
+            start_known = 0
+            started = 0
+            duration_errors: list[float] = []
+            high_priority_resolved = 0
+            high_priority_success = 0
+
+            for task in category_tasks:
+                status = task.get("task_status")
+                if status in {"success", "failed"}:
+                    resolved += 1
+                    if status == "success":
+                        success += 1
+
+                importance = int(task.get("importance") or 0)
+                if importance >= HIGH_PRIORITY_IMPORTANCE and status in {"success", "failed"}:
+                    high_priority_resolved += 1
+                    if status == "success":
+                        high_priority_success += 1
+
+                execution = latest.get(str(task.get("id") or ""))
+                started_flag = _task_was_started(execution)
+                if started_flag is not None:
+                    start_known += 1
+                    if started_flag:
+                        started += 1
+
+                if status == "success" and execution is not None:
+                    actual = _actual_duration_minutes(execution)
+                    planned = task.get("planned_duration_min")
+                    if actual is not None and planned is not None:
+                        try:
+                            planned_min = float(planned)
+                        except (TypeError, ValueError):
+                            continue
+                        if planned_min > 0:
+                            duration_errors.append(actual - planned_min)
+
+            rows.append(
+                {
+                    "category": category,
+                    "total_tasks": len(category_tasks),
+                    "success_rate": _rate(success, resolved),
+                    "start_rate": _rate(started, start_known),
+                    "avg_duration_error_min": (
+                        round(sum(duration_errors) / len(duration_errors), 1)
+                        if duration_errors
+                        else None
+                    ),
+                    "high_priority_success_rate": _rate(
+                        high_priority_success, high_priority_resolved
+                    ),
+                    "resolved_count": resolved,
+                    "start_sample_count": start_known,
+                    "duration_error_sample_count": len(duration_errors),
+                    "high_priority_count": high_priority_resolved,
+                }
+            )
+
+        # Prefer categories with more plans; tie-break alphabetically (already sorted).
+        rows.sort(key=lambda row: (-int(row["total_tasks"]), str(row["category"])))
+        return {"period": period, "categories": rows}
+
+    def get_schedule_load_analysis(self, user_id: str, period: str = "week") -> dict:
+        """Read-only schedule load/structure success patterns for Insights charts."""
+        days = _period_to_days(period)
+        since = (date.today() - timedelta(days=days - 1)).isoformat()
+
+        tasks: list[dict] = (
+            self.db.table("tasks")
+            .select("*")
+            .eq("user_id", user_id)
+            .gte("planned_date", since)
+            .execute()
+        ).data or []
+
+        by_day: dict[str, list[dict]] = defaultdict(list)
+        for task in tasks:
+            day = str(task.get("planned_date") or "")
+            if day:
+                by_day[day].append(task)
+
+        total_scheduled = sum(_planned_duration(t) for t in tasks)
+        total_completed_scheduled = sum(
+            _planned_duration(t) for t in tasks if t.get("task_status") == "success"
+        )
+
+        daily_load_events: list[tuple[str, bool]] = []
+        gap_events: list[tuple[str, bool]] = []
+        position_events: list[tuple[str, bool]] = []
+        accum_events: list[tuple[str, bool]] = []
+        resolved_count = 0
+
+        # Stable empty chart skeletons so the UI can always render axes.
+        daily_order = [label for _, _, label in _DAILY_LOAD_BUCKETS]
+        gap_order = ["First of day", *[label for _, _, label in _GAP_BUCKETS]]
+        position_order = ["1st", "2nd", "3rd", "4th", "5th+"]
+        accum_order = [label for _, _, label in _ACCUM_BUCKETS]
+
+        for day in sorted(by_day):
+            day_tasks = sorted(
+                by_day[day],
+                key=lambda t: (
+                    _planned_start_minutes(t.get("planned_start_time"))
+                    if _planned_start_minutes(t.get("planned_start_time")) is not None
+                    else 10**9,
+                    str(t.get("id") or ""),
+                ),
+            )
+            day_scheduled = sum(_planned_duration(t) for t in day_tasks)
+            day_load_label = _bucket_label(day_scheduled, _DAILY_LOAD_BUCKETS)
+
+            previous_end: int | None = None
+            accumulated = 0
+            for index, task in enumerate(day_tasks):
+                status = task.get("task_status")
+                if status not in {"success", "failed"}:
+                    # Still advance schedule geometry using planned times/durations.
+                    start = _planned_start_minutes(task.get("planned_start_time"))
+                    duration = _planned_duration(task)
+                    if start is not None:
+                        previous_end = start + duration
+                    accumulated += duration
+                    continue
+
+                resolved_count += 1
+                ok = status == "success"
+                daily_load_events.append((day_load_label, ok))
+
+                position_label = position_order[index] if index < 4 else "5th+"
+                position_events.append((position_label, ok))
+
+                accum_label = _bucket_label(accumulated, _ACCUM_BUCKETS)
+                accum_events.append((accum_label, ok))
+
+                start = _planned_start_minutes(task.get("planned_start_time"))
+                duration = _planned_duration(task)
+                if start is None:
+                    accumulated += duration
+                    continue
+                if previous_end is None:
+                    gap_events.append(("First of day", ok))
+                else:
+                    gap = max(0, start - previous_end)
+                    gap_events.append((_bucket_label(gap, _GAP_BUCKETS), ok))
+                previous_end = start + duration
+                accumulated += duration
+
+        def _ordered_buckets(order: list[str], events: list[tuple[str, bool]]) -> list[dict]:
+            stats = {row["label"]: row for row in _bucket_stats(events)}
+            return [
+                stats.get(label, {"label": label, "sample_count": 0, "success_rate": None})
+                for label in order
+            ]
+
+        by_daily = _ordered_buckets(daily_order, daily_load_events)
+        by_gap = _ordered_buckets(gap_order, gap_events)
+        by_position = _ordered_buckets(position_order, position_events)
+        by_accum = _ordered_buckets(accum_order, accum_events)
+
+        suggestions: list[dict[str, str]] = []
+        qualifying_buckets = sum(
+            1
+            for series in (by_daily, by_gap, by_position)
+            for row in series
+            if int(row["sample_count"]) >= _MIN_SCHEDULE_BUCKET_SAMPLES
+        )
+        available = (
+            resolved_count >= _MIN_SCHEDULE_RESOLVED
+            and qualifying_buckets >= _MIN_SCHEDULE_QUALIFYING_BUCKETS
+        )
+        reason: str | None = None
+        if not available:
+            reason = (
+                "Not enough resolved scheduling history in this period yet. "
+                f"Record at least {_MIN_SCHEDULE_RESOLVED} outcomes across varied day loads "
+                "and gaps to unlock reliable suggestions."
+            )
+        else:
+            for suggestion in (
+                _best_bucket_suggestion(
+                    by_daily,
+                    kind="daily_workload",
+                    title="Suggested daily workload",
+                    detail_template=(
+                        "Days with {label} of planned work succeeded at {rate}% "
+                        "(n={n}). Prefer keeping scheduled load near this range."
+                    ),
+                ),
+                _best_bucket_suggestion(
+                    by_gap,
+                    kind="scheduling_buffer",
+                    title="Suggested scheduling buffer",
+                    detail_template=(
+                        "Plans with a {label} gap beforehand succeeded at {rate}% "
+                        "(n={n}). Leave at least that much buffer when stacking tasks."
+                    ),
+                ),
+                _best_bucket_suggestion(
+                    by_position,
+                    kind="task_position",
+                    title="Preferred task position",
+                    detail_template=(
+                        "The {label} plan of the day succeeded at {rate}% "
+                        "(n={n}). Put demanding work in that slot when you can."
+                    ),
+                ),
+            ):
+                if suggestion is not None:
+                    suggestions.append(suggestion)
+            if not suggestions:
+                available = False
+                reason = (
+                    "Scheduling patterns are still too thin to recommend a workload, "
+                    "buffer, or task position."
+                )
+
+        return {
+            "period": period,
+            "available": available,
+            "reason": reason,
+            "resolved_task_count": resolved_count,
+            "day_count": len(by_day),
+            "total_scheduled_minutes": total_scheduled,
+            "total_completed_scheduled_minutes": total_completed_scheduled,
+            "by_daily_planned_hours": by_daily,
+            "by_gap_minutes": by_gap,
+            "by_task_position": by_position,
+            "by_accumulated_minutes": by_accum,
+            "suggestions": suggestions if available else [],
+        }
 
     def get_plan_health(self, user_id: str) -> dict:
         """Return aggregate predicted health for today's tasks (used by schedule-checker)."""

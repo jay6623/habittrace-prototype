@@ -98,9 +98,9 @@ function Scheduler() {
       setSavingAvailability(false);
     }
   }
-  const load = useCallback(async () => {
+  const load = useCallback(async (soft = false) => {
     const id = ++request.current;
-    setLoading(true);
+    if (!soft) setLoading(true);
     setError(false);
     try {
       const data = await getTasks(date);
@@ -118,7 +118,7 @@ function Scheduler() {
         setError(true);
       }
     } finally {
-      if (id === request.current) setLoading(false);
+      if (id === request.current && !soft) setLoading(false);
     }
   }, [date]);
   useEffect(() => {

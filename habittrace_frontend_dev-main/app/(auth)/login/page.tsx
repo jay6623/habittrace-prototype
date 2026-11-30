@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/components/brand-logo";
 import { supabase } from "@/lib/supabase";
 import { getOAuthRedirectBaseUrl } from "@/lib/site";
 
@@ -69,9 +70,10 @@ export default function LoginPage() {
   return (
     <section className="w-full max-w-md rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-8">
       <header className="mb-7 text-center">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-slate-950 text-lg font-bold text-white shadow-lg shadow-slate-300">
-          HT
-        </div>
+        <BrandLogo
+          size={64}
+          className="mx-auto shadow-lg shadow-slate-300"
+        />
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">Welcome back</h1>
         <p className="mt-2 text-sm text-slate-500">Sign in to plan, start, and finish your day.</p>
       </header>

@@ -16,6 +16,12 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["productivity", "lifestyle"],
     icons: [
       {
+        src: "/icons/habittrace-icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
+      {
         src: "/icons/habittrace-192.png",
         sizes: "192x192",
         type: "image/png",
@@ -42,9 +48,9 @@ export default function manifest(): MetadataRoute.Manifest {
         url: "/dashboard/today#quick-add",
         icons: [
           {
-            src: "/icons/habittrace-192.png",
-            sizes: "192x192",
-            type: "image/png",
+            src: "/icons/habittrace-icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
           },
         ],
       },

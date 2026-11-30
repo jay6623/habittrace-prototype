@@ -80,9 +80,9 @@ function Plans() {
   const [filter, setFilter] = useState("all");
   const [planFilters, setPlanFilters] = useState<PlanFilterState>(ALL_PLAN_FILTERS);
   const request = useRef(0);
-  const load = useCallback(async () => {
+  const load = useCallback(async (soft = false) => {
     const id = ++request.current;
-    setLoading(true);
+    if (!soft) setLoading(true);
     setError(false);
     try {
       const [list, executions] = await Promise.all([
@@ -104,7 +104,7 @@ function Plans() {
         setTasks([]);
       }
     } finally {
-      if (id === request.current) setLoading(false);
+      if (id === request.current && !soft) setLoading(false);
     }
   }, [date]);
   useEffect(() => {

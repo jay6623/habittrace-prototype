@@ -310,6 +310,58 @@ export interface AnalyticsSummary {
   success_by_hour: Record<string, number>;
 }
 
+export interface CategoryPerformanceRow {
+  category: string;
+  total_tasks: number;
+  /** null when the category has no resolved (success/failed) outcomes. */
+  success_rate: number | null;
+  /** null when start/not-start cannot be determined from recorded outcomes. */
+  start_rate: number | null;
+  /** Mean (actual − planned) minutes on completed tasks with valid duration; null if none. */
+  avg_duration_error_min: number | null;
+  /** null when no high-priority (importance ≥ 4) resolved tasks. */
+  high_priority_success_rate: number | null;
+  resolved_count: number;
+  start_sample_count: number;
+  duration_error_sample_count: number;
+  high_priority_count: number;
+}
+
+export interface CategoryPerformance {
+  period: string;
+  categories: CategoryPerformanceRow[];
+}
+
+export interface ScheduleLoadBucket {
+  label: string;
+  success_rate: number | null;
+  sample_count: number;
+}
+
+export interface ScheduleLoadSuggestion {
+  kind: "daily_workload" | "scheduling_buffer" | "task_position" | string;
+  title: string;
+  detail: string;
+  value_label: string;
+}
+
+export interface ScheduleLoadAnalysis {
+  period: string;
+  available: boolean;
+  reason: string | null;
+  resolved_task_count: number;
+  day_count: number;
+  /** Sum of planned durations for all plans in the period. */
+  total_scheduled_minutes: number;
+  /** Planned durations of successful plans (scheduled workload completed). */
+  total_completed_scheduled_minutes: number;
+  by_daily_planned_hours: ScheduleLoadBucket[];
+  by_gap_minutes: ScheduleLoadBucket[];
+  by_task_position: ScheduleLoadBucket[];
+  by_accumulated_minutes: ScheduleLoadBucket[];
+  suggestions: ScheduleLoadSuggestion[];
+}
+
 export interface TaskSummary {
   id: string;
   title: string;
@@ -833,6 +885,20 @@ export async function getAnalyticsSummary(
   period: "week" | "month" | "3months" = "week"
 ): Promise<AnalyticsSummary> {
   return apiFetch<AnalyticsSummary>(`/analytics/summary?period=${period}`);
+}
+
+export async function getCategoryPerformance(
+  period: "week" | "month" | "3months" = "week",
+): Promise<CategoryPerformance> {
+  return apiFetch<CategoryPerformance>(
+    `/analytics/category-performance?period=${period}`,
+  );
+}
+
+export async function getScheduleLoadAnalysis(
+  period: "week" | "month" | "3months" = "week",
+): Promise<ScheduleLoadAnalysis> {
+  return apiFetch<ScheduleLoadAnalysis>(`/analytics/schedule-load?period=${period}`);
 }
 
 export async function getPlanHealth(): Promise<PlanHealth> {

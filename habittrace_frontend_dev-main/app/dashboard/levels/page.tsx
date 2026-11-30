@@ -482,7 +482,7 @@ export default function LevelsPage() {
 
   return (
     <div className="space-y-3">
-      <div>
+      <div data-tutorial="levels-page">
         <div className="text-xs font-semibold text-violet-600">Levels</div>
         <h1 className="text-xl font-bold">Your progress</h1>
       </div>

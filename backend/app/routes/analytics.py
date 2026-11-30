@@ -14,9 +14,11 @@ from ..repositories.duration_repository import DurationRepository
 from ..repositories.personalization_repository import PersonalizationRepository
 from ..schemas.analytics import (
     AnalyticsSummary,
+    CategoryPerformance,
     PersonalizedInsights,
     PersonalizedOutlook,
     PlanHealth,
+    ScheduleLoadAnalysis,
 )
 from ..services.ai_v2_ml_service import get_ai_v2_ml_service
 from ..services.analytics_service import AnalyticsService
@@ -50,6 +52,26 @@ def analytics_summary(
     db = _require_db()
     svc = AnalyticsService(db)
     return svc.get_summary(str(user_id), period=period)
+
+
+@router.get("/category-performance", response_model=CategoryPerformance)
+def category_performance(
+    user_id: CurrentUserId,
+    period: str = Query("week", pattern="^(week|month|3months)$"),
+):
+    """Read-only per-category metrics for the Insights table."""
+    db = _require_db()
+    return AnalyticsService(db).get_category_performance(str(user_id), period=period)
+
+
+@router.get("/schedule-load", response_model=ScheduleLoadAnalysis)
+def schedule_load_analysis(
+    user_id: CurrentUserId,
+    period: str = Query("week", pattern="^(week|month|3months)$"),
+):
+    """Read-only schedule load and structure success patterns for Insights."""
+    db = _require_db()
+    return AnalyticsService(db).get_schedule_load_analysis(str(user_id), period=period)
 
 
 @router.get("/personalized-outlook", response_model=PersonalizedOutlook)

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/components/brand-logo";
 import { supabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
@@ -67,9 +68,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="mb-8 flex items-center gap-3">
-        <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-900 font-semibold text-white">
-          HT
-        </div>
+        <BrandLogo size={48} />
         <div>
           <div className="text-lg font-semibold">Create new password</div>
           <div className="text-sm text-slate-500">Use a password reset link from your email</div>

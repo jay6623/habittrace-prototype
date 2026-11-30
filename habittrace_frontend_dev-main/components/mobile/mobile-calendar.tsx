@@ -85,15 +85,15 @@ export default function MobileCalendar() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [view, setView] = useState<"month" | "week">("month");
 
-  const loadCalendar = useCallback(async () => {
-    setLoading(true);
+  const loadCalendar = useCallback(async (soft = false) => {
+    if (!soft) setLoading(true);
     setLoadError(null);
     try {
       setTasks(await getTasks());
     } catch (caught) {
       setLoadError(readableError(caught));
     } finally {
-      setLoading(false);
+      if (!soft) setLoading(false);
     }
   }, []);
 

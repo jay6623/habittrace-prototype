@@ -85,8 +85,8 @@ export default function DesktopCommandCenter() {
   const [aiPredictions, setAiPredictions] = useState<Record<string, Prediction>>({});
   const today = localDateString();
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (soft = false) => {
+    if (!soft) setLoading(true);
     setError(null);
     try {
       const [allTasks, executions] = await Promise.all([
@@ -103,7 +103,7 @@ export default function DesktopCommandCenter() {
     } catch {
       setError("We couldn’t load your plans. Check the backend connection and try again.");
     } finally {
-      setLoading(false);
+      if (!soft) setLoading(false);
     }
   }, []);
 
@@ -248,7 +248,11 @@ export default function DesktopCommandCenter() {
             <button className="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20" onClick={() => window.dispatchEvent(new Event("habittrace:open-coach"))}>
               Ask coach
             </button>
-            <button className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-100" onClick={() => setQuickAdd(true)}>
+            <button
+              data-tutorial="today-add-plan"
+              className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-100"
+              onClick={() => setQuickAdd(true)}
+            >
               + Add plan
             </button>
           </div>

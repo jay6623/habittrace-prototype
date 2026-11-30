@@ -19,10 +19,14 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/icons/habittrace-icon.svg", type: "image/svg+xml" },
       { url: "/icons/habittrace-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/habittrace-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/habittrace-180.png", sizes: "180x180", type: "image/png" }],
+    apple: [
+      { url: "/icons/habittrace-icon.svg", type: "image/svg+xml" },
+      { url: "/icons/habittrace-180.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 

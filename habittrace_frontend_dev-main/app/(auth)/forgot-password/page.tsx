@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { supabase } from "@/lib/supabase";
 import { getOAuthRedirectBaseUrl } from "@/lib/site";
 
@@ -46,9 +47,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
       <div className="mb-8 flex items-center gap-3">
-        <div className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-900 font-semibold text-white">
-          HT
-        </div>
+        <BrandLogo size={48} />
         <div>
           <div className="text-lg font-semibold">Reset password</div>
           <div className="text-sm text-slate-500">Get a secure link by email</div>

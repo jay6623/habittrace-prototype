@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import MobileCalendar from "@/components/mobile/mobile-calendar";
 import PlanEditForm from "@/components/mobile/plan-edit-form";
 import QuickAddForm from "@/components/mobile/quick-add-form";
@@ -123,8 +123,8 @@ function DesktopCalendar() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [draft, setDraft] = useState<{ planned_date: string } | null>(null);
 
-  const loadTasks = useCallback(() => {
-    setLoading(true);
+  const loadTasks = useCallback((soft = false) => {
+    if (!soft) setLoading(true);
     setError(null);
     getTasks()
       .then((items) => setTasks(items))
@@ -133,7 +133,9 @@ function DesktopCalendar() {
         setTasks([]);
         setError("Couldn’t load your calendar. Please try again.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!soft) setLoading(false);
+      });
   }, [setTasks]);
 
   useEffect(() => {
@@ -251,12 +253,30 @@ function DesktopCalendar() {
 
   const dayPlans = selectedDate ? tasksForDate(selectedDate) : [];
 
+  function activateDay(date: string) {
+    openDay(date);
+  }
+
+  function onDayKeyDown(
+    event: KeyboardEvent<HTMLElement>,
+    date: string,
+  ) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      activateDay(date);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="text-sm text-slate-500">Calendar</div>
-          <h1 className="text-2xl font-bold">Task Calendar</h1>
+          <div className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
+            Calendar
+          </div>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
+            Task calendar
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -264,7 +284,7 @@ function DesktopCalendar() {
             <button
               type="button"
               onClick={() => (view === "month" ? goToPrevMonth() : moveWeek(-1))}
-              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               aria-label={view === "month" ? "Previous month" : "Previous week"}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -277,13 +297,13 @@ function DesktopCalendar() {
                 />
               </svg>
             </button>
-            <span className="min-w-[140px] text-center text-sm font-semibold">
+            <span className="min-w-[140px] text-center text-sm font-medium text-slate-700">
               {view === "month" ? `${MONTH_NAMES[month]} ${year}` : weekLabel}
             </span>
             <button
               type="button"
               onClick={() => (view === "month" ? goToNextMonth() : moveWeek(1))}
-              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               aria-label={view === "month" ? "Next month" : "Next week"}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -310,7 +330,7 @@ function DesktopCalendar() {
           <button
             type="button"
             onClick={() => openAddTask(todayIso)}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
             + Add task
           </button>
@@ -323,8 +343,8 @@ function DesktopCalendar() {
                 onClick={() => changeView(nextView)}
                 className={`px-4 py-2 text-sm font-medium capitalize transition-colors ${
                   view === nextView
-                    ? "bg-white text-slate-900"
-                    : "bg-slate-50 text-slate-500 hover:text-slate-700"
+                    ? "bg-slate-900 text-white"
+                    : "bg-white text-slate-500 hover:text-slate-700"
                 }`}
               >
                 {nextView}
@@ -337,7 +357,7 @@ function DesktopCalendar() {
       {error && (
         <div role="alert" className="panel">
           {error}{" "}
-          <button className="btn-secondary" onClick={loadTasks}>
+          <button className="btn-secondary" onClick={() => loadTasks()}>
             Retry
           </button>
         </div>
@@ -349,23 +369,23 @@ function DesktopCalendar() {
       )}
 
       {view === "month" && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="mb-3 grid min-w-[560px] grid-cols-7 gap-3">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="mb-2 grid min-w-[640px] grid-cols-7 gap-2">
             {DAYS_OF_WEEK.map((day) => (
               <div
                 key={day}
-                className="text-center text-sm font-medium text-slate-500"
+                className="text-center text-xs font-medium uppercase tracking-wide text-slate-400"
               >
                 {day}
               </div>
             ))}
           </div>
 
-          <div className="grid min-w-[560px] grid-cols-7 gap-3">
+          <div className="grid min-w-[640px] auto-rows-[8.25rem] grid-cols-7 gap-2">
             {trailingDays.map((day) => (
               <div
                 key={`prev-${day}`}
-                className="flex min-h-[104px] items-start rounded-2xl border border-slate-100 bg-slate-50/50 p-2"
+                className="rounded-xl border border-slate-100 bg-slate-50/60 p-2"
               >
                 <span className="text-sm text-slate-300">{day}</span>
               </div>
@@ -375,47 +395,58 @@ function DesktopCalendar() {
               const date = dateFromParts(year, month, day);
               const dayTasks = tasksForDate(date);
               const isToday = date === todayIso;
+              const extraCount = Math.max(0, dayTasks.length - 2);
 
               return (
                 <div
                   key={`curr-${day}`}
-                  role="group"
-                  className={`flex min-h-[104px] flex-col items-start justify-start rounded-2xl border p-2 text-left transition-colors hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => activateDay(date)}
+                  onKeyDown={(event) => onDayKeyDown(event, date)}
+                  className={`flex h-full cursor-pointer flex-col rounded-xl border p-2 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 ${
                     isToday
                       ? "border-slate-900 bg-slate-50"
                       : "border-slate-200 bg-white"
                   }`}
                   aria-label={`View plans on ${formatDateLabel(date)}`}
                 >
-                  <button type="button" onClick={() => openDay(date)} aria-label={`View plans on ${formatDateLabel(date)}`}
-                    className={`min-h-8 min-w-8 text-sm font-medium ${
+                  <span
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center text-sm ${
                       isToday
-                        ? "inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-white"
-                        : "text-slate-700"
+                        ? "rounded-full bg-slate-900 font-medium text-white"
+                        : "font-medium text-slate-600"
                     }`}
                   >
                     {day}
-                  </button>
+                  </span>
 
-                  {dayTasks.slice(0, 3).map((task) => (
-                    <button type="button"
-                      key={task.id}
-                      onClick={(event) => { event.stopPropagation(); setSelectedTask(task); }}
-                      className={`mt-1.5 min-h-8 w-full text-left truncate rounded-lg px-2 py-1 text-xs font-medium ${taskChipColor(task)}`}
-                      title={`${task.title} · ${formatScheduledRange(task.planned_start_time, task.planned_duration_min)}`}
-                    >
-                      {task.planned_start_time && (
-                        <span className="mr-1 opacity-60">
-                          {formatTaskTime(task.planned_start_time)}
-                        </span>
-                      )}
-                      {task.title}
-                    </button>
-                  ))}
-                  {dayTasks.length > 3 && (
-                    <button type="button" onClick={() => openDay(date)} className="mt-1 min-h-8 pl-2 text-xs text-slate-500">
-                      +{dayTasks.length - 3} more
-                    </button>
+                  <div className="mt-1 min-h-0 flex-1 space-y-1 overflow-hidden">
+                    {dayTasks.slice(0, 2).map((task) => (
+                      <button
+                        type="button"
+                        key={task.id}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedTask(task);
+                        }}
+                        className={`block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[11px] font-normal leading-snug ${taskChipColor(task)}`}
+                        title={`${task.title} · ${formatScheduledRange(task.planned_start_time, task.planned_duration_min)}`}
+                      >
+                        {task.planned_start_time && (
+                          <span className="mr-1 opacity-60">
+                            {formatTaskTime(task.planned_start_time)}
+                          </span>
+                        )}
+                        {task.title}
+                      </button>
+                    ))}
+                  </div>
+
+                  {extraCount > 0 && (
+                    <span className="mt-1 shrink-0 px-0.5 text-[11px] font-medium leading-none text-slate-600">
+                      +{extraCount} more
+                    </span>
                   )}
                 </div>
               );
@@ -424,7 +455,7 @@ function DesktopCalendar() {
             {leadingDays.map((day) => (
               <div
                 key={`next-${day}`}
-                className="flex min-h-[104px] items-start rounded-2xl border border-slate-100 bg-slate-50/50 p-2"
+                className="rounded-xl border border-slate-100 bg-slate-50/60 p-2"
               >
                 <span className="text-sm text-slate-300">{day}</span>
               </div>
@@ -434,8 +465,8 @@ function DesktopCalendar() {
       )}
 
       {view === "week" && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="grid gap-3 md:grid-cols-7">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="grid min-w-[640px] auto-rows-[14rem] grid-cols-7 gap-2">
             {visibleWeek.map((dateObject) => {
               const date = localDateStr(dateObject);
               const dayTasks = tasksForDate(date);
@@ -444,41 +475,57 @@ function DesktopCalendar() {
               return (
                 <div
                   key={date}
-                  role="group"
-                  className="flex min-h-[160px] flex-col gap-2 rounded-2xl border border-slate-100 p-2 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => activateDay(date)}
+                  onKeyDown={(event) => onDayKeyDown(event, date)}
+                  className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border p-2 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+                    isToday
+                      ? "border-slate-900 bg-slate-50"
+                      : "border-slate-200 bg-white"
+                  }`}
                   aria-label={`View plans on ${formatDateLabel(date)}`}
                 >
-                  <button type="button" onClick={() => openDay(date)} className="w-full text-center" aria-label={`View plans on ${formatDateLabel(date)}`}>
-                    <div className="text-xs text-slate-500">
+                  <div className="text-center">
+                    <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
                       {DAYS_OF_WEEK[dateObject.getDay()]}
                     </div>
                     <div
-                      className={`mx-auto mt-1 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
-                        isToday ? "bg-slate-900 text-white" : "text-slate-700"
+                      className={`mx-auto mt-1 flex h-7 w-7 items-center justify-center rounded-full text-sm ${
+                        isToday
+                          ? "bg-slate-900 font-medium text-white"
+                          : "font-medium text-slate-600"
                       }`}
                     >
                       {dateObject.getDate()}
                     </div>
-                  </button>
+                  </div>
 
-                  <div className="space-y-1.5">
+                  <div className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
                     {dayTasks.map((task) => (
-                      <button type="button"
+                      <button
+                        type="button"
                         key={task.id}
-                          onClick={(event) => { event.stopPropagation(); setSelectedTask(task); }}
-                          className={`min-h-11 w-full text-left rounded-lg px-2 py-1.5 text-xs font-medium ${taskChipColor(task)}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedTask(task);
+                        }}
+                        className={`w-full rounded-md px-1.5 py-1 text-left text-[11px] font-normal leading-snug ${taskChipColor(task)}`}
                       >
                         <div className="truncate">{task.title}</div>
                         {task.planned_start_time && (
                           <div className="mt-0.5 opacity-60">
-                            {formatScheduledRange(task.planned_start_time, task.planned_duration_min)}
+                            {formatScheduledRange(
+                              task.planned_start_time,
+                              task.planned_duration_min,
+                            )}
                           </div>
                         )}
                       </button>
                     ))}
                     {dayTasks.length === 0 && (
-                      <div className="pt-4 text-center text-xs text-slate-300">
-                        -
+                      <div className="pt-6 text-center text-xs text-slate-300">
+                        No plans
                       </div>
                     )}
                   </div>
@@ -510,9 +557,14 @@ function DesktopCalendar() {
           onClose={() => setSelectedDate(null)}
         >
           <div className="space-y-4">
+            <p className="text-sm text-slate-500">
+              {dayPlans.length === 0
+                ? "No plans on this day yet."
+                : `${dayPlans.length} plan${dayPlans.length === 1 ? "" : "s"} scheduled`}
+            </p>
             {dayPlans.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-                No plans on this day yet.
+              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                Add something small for this day when you&apos;re ready.
               </p>
             ) : (
               <ul className="space-y-2">
@@ -520,20 +572,20 @@ function DesktopCalendar() {
                   <li key={task.id}>
                     <button
                       type="button"
-                      className="flex w-full items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                      className="flex w-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
                       onClick={() => setSelectedTask(task)}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-950">
+                        <p className="truncate text-sm font-medium text-slate-950">
                           {task.title}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-slate-500">
+                        <p className="mt-1 text-xs text-slate-500">
                           {formatScheduledRange(task.planned_start_time, task.planned_duration_min)}{" "}
                           · {task.task_category}
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${taskChipColor(task)}`}
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${taskChipColor(task)}`}
                       >
                         {statusLabel(task)}
                       </span>
