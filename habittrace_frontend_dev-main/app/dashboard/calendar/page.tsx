@@ -357,7 +357,7 @@ function DesktopCalendar() {
       {error && (
         <div role="alert" className="panel">
           {error}{" "}
-          <button className="btn-secondary" onClick={loadTasks}>
+          <button className="btn-secondary" onClick={() => loadTasks()}>
             Retry
           </button>
         </div>

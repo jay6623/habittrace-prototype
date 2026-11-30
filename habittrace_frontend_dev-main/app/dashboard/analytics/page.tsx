@@ -354,7 +354,7 @@ export default function AnalyticsPage() {
       <section role="alert" className="panel">
         <h1 className="text-xl font-semibold">Insights unavailable</h1>
         <p className="my-3">{apiError}</p>
-        <button className="btn-secondary" onClick={load}>
+        <button className="btn-secondary" onClick={() => load()}>
           Try again
         </button>
       </section>
