@@ -15,7 +15,6 @@ from app.services.analytics_service import (
     _task_was_started,
 )
 
-
 USER = str(uuid4())
 TODAY = date.today()
 

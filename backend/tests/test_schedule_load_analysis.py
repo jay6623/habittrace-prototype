@@ -7,14 +7,13 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from app.services.analytics_service import (
-    AnalyticsService,
-    _MIN_SCHEDULE_RESOLVED,
-    _bucket_label,
-    _planned_start_minutes,
     _DAILY_LOAD_BUCKETS,
     _GAP_BUCKETS,
+    _MIN_SCHEDULE_RESOLVED,
+    AnalyticsService,
+    _bucket_label,
+    _planned_start_minutes,
 )
-
 
 USER = str(uuid4())
 TODAY = date.today()

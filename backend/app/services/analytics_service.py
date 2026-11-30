@@ -6,8 +6,9 @@ and returns chart-ready data for the frontend.
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Mapping
+from typing import Any
 
 from supabase import Client
 
