@@ -1,0 +1,538 @@
+/**
+ * Editable content for the public HabitTrace website (/about).
+ *
+ * Everything a non-developer may need to change lives in this file: copy,
+ * team members, screenshots, the demo video and resource links.
+ *
+ * Accuracy rules for this file:
+ * - Describe only behavior that exists in the application today.
+ * - Do not state AI accuracy figures or name a production AI provider.
+ * - Leave `href`, `src` and `embedUrl` as `null` until the real value is
+ *   verified. A `null` value renders as a labelled placeholder, never as a link.
+ */
+
+// ── Types ──────────────────────────────────────────────────────────────
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface LoopStep {
+  title: string;
+  summary: string;
+  detail: string;
+}
+
+export interface Feature {
+  id: string;
+  title: string;
+  /** One sentence for the overview grid. */
+  summary: string;
+  /** Longer description for the features page. */
+  description: string;
+  points: string[];
+  /** Short qualifier shown next to the title, e.g. "Experimental". */
+  qualifier?: string;
+  /** Shown on the /about overview grid. */
+  highlight?: boolean;
+}
+
+export interface ComparisonRow {
+  topic: string;
+  calendar: string;
+  habittrace: string;
+}
+
+export interface TechItem {
+  layer: string;
+  name: string;
+  detail: string;
+}
+
+export interface ArchitectureNode {
+  name: string;
+  role: string;
+}
+
+export interface MarketingImage {
+  /** Path under /marketing/, e.g. "/marketing/today-desktop.png". */
+  src: string;
+  width: number;
+  height: number;
+}
+
+export interface Screenshot {
+  id: string;
+  title: string;
+  /** What the final screenshot must show. Also used as its alt text. */
+  description: string;
+  shape: "desktop" | "mobile";
+  /** `null` until an approved screenshot is added to public/marketing/. */
+  image: MarketingImage | null;
+}
+
+export interface ContactLink {
+  label: string;
+  href: string;
+}
+
+export interface TeamMember {
+  name: string;
+  role: string;
+  contributions: string[];
+  /** `null` until an approved photograph is added to public/marketing/. */
+  photo: MarketingImage | null;
+  /** Only links the member has approved for publication. */
+  links: ContactLink[];
+}
+
+export interface Resource {
+  title: string;
+  description: string;
+  /** `null` until the URL is verified. Renders as "Pending" instead of a link. */
+  href: string | null;
+  external?: boolean;
+}
+
+// ── Site ───────────────────────────────────────────────────────────────
+
+export const site = {
+  name: "HabitTrace",
+  tagline: "Plan smarter. Understand your habits.",
+  description:
+    "HabitTrace is a planning app that records how your plans actually turn out, shows the patterns behind them, and uses that history to help you plan the next one.",
+  affiliation: "University of Utah Computer Science Capstone",
+  /**
+   * While true, every page shows a review banner and asks search engines not
+   * to index it. Set to false only after team details, screenshots, demo
+   * links and the assignment requirements have been verified.
+   */
+  inReview: true,
+  launchHref: "/login",
+  signupHref: "/signup",
+};
+
+export const navigation: NavItem[] = [
+  { label: "Overview", href: "/about" },
+  { label: "Features", href: "/about/features" },
+  { label: "Team", href: "/about/team" },
+  { label: "Demo", href: "/about/demo" },
+];
+
+// ── Overview page ──────────────────────────────────────────────────────
+
+export const hero = {
+  headline: "Plan smarter. Understand your habits.",
+  body: "Most planners stop once a task is on the calendar. HabitTrace keeps going: it records what actually happened, shows the patterns in your follow-through, and uses them to help you make the next plan a more realistic one.",
+};
+
+export const abstract = {
+  heading: "A planner that learns from what actually happened",
+  paragraphs: [
+    "Calendars and task lists are good at recording intentions. They say very little about whether a plan was realistic, why it slipped, or what to change next time.",
+    "HabitTrace treats every plan as something to learn from. You plan a task, start it, and record the outcome, including the reason when it does not go to plan. The app turns that history into personal insights, experimental success estimates, and an AI coach that can suggest changes to your schedule.",
+    "The project is built by a student team as a University of Utah Computer Science Capstone, and runs as a web application that can be installed on a phone.",
+  ],
+};
+
+export const valuePoints = [
+  {
+    title: "See how plans really go",
+    body: "Every plan ends with an outcome: completed, partially done, or not completed, with a reason when it falls short.",
+  },
+  {
+    title: "Find your own patterns",
+    body: "Insights are drawn from your history, so you can see which kinds of plans, times and durations tend to work for you.",
+  },
+  {
+    title: "Plan the next one better",
+    body: "Time suggestions, estimates and the coach all use that history when you schedule what comes next.",
+  },
+];
+
+export const loopSteps: LoopStep[] = [
+  {
+    title: "Plan",
+    summary: "Add a task with a time and duration.",
+    detail:
+      "Create plans in a few seconds with Quick Add, or use the scheduler to find a time that fits your planning hours without conflicts.",
+  },
+  {
+    title: "Track outcomes",
+    summary: "Record what actually happened.",
+    detail:
+      "Start a plan when you begin and log the result when you stop. Partial and missed plans capture a reason, so the record explains itself later.",
+  },
+  {
+    title: "Understand patterns",
+    summary: "See trends in your follow-through.",
+    detail:
+      "Insights summarize completion trends and the most common reasons plans fall short, based on your own recorded history.",
+  },
+  {
+    title: "Improve planning",
+    summary: "Use your history for the next plan.",
+    detail:
+      "Estimates, time suggestions and the AI coach draw on what you have logged, so new plans start from evidence rather than optimism.",
+  },
+];
+
+// ── Features ───────────────────────────────────────────────────────────
+
+export const features: Feature[] = [
+  {
+    id: "planning",
+    title: "Task planning and calendar",
+    summary:
+      "Quick Add, month and week calendars, and a scheduler that suggests conflict-free times.",
+    description:
+      "Plans carry a date, start time, duration, category and importance. Add one in seconds from the Today screen, or lay out a day in the scheduler.",
+    points: [
+      "Quick Add with sensible defaults and optional details",
+      "Month and week calendar views with in-place editing",
+      "Time suggestions that avoid conflicts and respect your saved planning hours",
+      "Optional duration suggestions based on your past completions",
+    ],
+    highlight: true,
+  },
+  {
+    id: "outcomes",
+    title: "Outcome tracking",
+    summary:
+      "Start a plan, then record whether it was completed, partially done, or not completed.",
+    description:
+      "A plan is not finished when it is scheduled. HabitTrace records when you start, how it ended and, when it fell short, why.",
+    points: [
+      "Completed, partially done, not completed, or still in progress",
+      "A standard set of reasons for partial and missed plans",
+      "Actual start and end times can be added afterwards if no timer was running",
+      "A review list for past plans that still need an outcome",
+    ],
+    highlight: true,
+  },
+  {
+    id: "insights",
+    title: "Personalized insights",
+    summary:
+      "Trends and failure patterns drawn from your own planning history.",
+    description:
+      "The Insights view turns recorded outcomes into a picture of how your plans tend to go, using only your own data.",
+    points: [
+      "Completion trends over time",
+      "The reasons your plans most often fall short",
+      "A personal outlook that updates as new outcomes are logged",
+    ],
+    highlight: true,
+  },
+  {
+    id: "coach",
+    title: "AI Coach",
+    summary:
+      "A conversational coach that reads your schedule and proposes changes you confirm.",
+    description:
+      "Ask the coach about your schedule or ask it to plan something. It looks up your tasks and history through a fixed set of tools rather than guessing.",
+    points: [
+      "Answers questions about your schedule and recorded patterns",
+      "Proposes new plans; nothing is added until you confirm it",
+      "Can illustrate an answer with a chart built from your data",
+      "Stays on planning and coaching topics by design",
+    ],
+    highlight: true,
+  },
+  {
+    id: "predictions",
+    title: "Success predictions",
+    qualifier: "Experimental",
+    summary:
+      "An experimental estimate of how likely a plan is to be completed.",
+    description:
+      "Each plan can show an estimated chance of completion. The estimate comes from a shared model and is adjusted using your own completed plans.",
+    points: [
+      "Adjusted by your history: category, time of day, weekday, duration and recency",
+      "Labelled as experimental wherever it appears in the app",
+      "The shared model is currently trained on synthetic data and has not been validated against real-user outcomes",
+    ],
+  },
+  {
+    id: "groups",
+    title: "Group scheduling and collaboration",
+    summary:
+      "Shared tasks, roles, announcements and a project forecast for teams.",
+    description:
+      "Groups give a team one place for shared work, and connect each shared task back to the personal plans of the people doing it.",
+    points: [
+      "Create a group or join one with an invite code",
+      "Shared tasks with assignment and status updates",
+      "Admin and member roles, announcements and replies",
+      "A project forecast with milestones and task dependencies",
+      "Turn a shared task into a plan on your own schedule",
+    ],
+    highlight: true,
+  },
+  {
+    id: "levels",
+    title: "Levels and streaks",
+    summary: "XP, levels, streaks and achievements for following through.",
+    description:
+      "Logging outcomes earns experience points. The Levels view tracks progress, streaks and milestones over time.",
+    points: [
+      "XP and levels earned from recorded activity",
+      "Streaks, achievements and milestones",
+    ],
+  },
+  {
+    id: "google-calendar",
+    title: "Google Calendar sync",
+    qualifier: "One-way",
+    summary: "Send HabitTrace tasks to Google Calendar.",
+    description:
+      "Connect a Google account to copy HabitTrace tasks into Google Calendar as events. Synchronization is one-way and optional.",
+    points: [
+      "HabitTrace tasks appear as Google Calendar events",
+      "Sync runs when you ask for it from the Integrations screen",
+      "Events are not imported from Google into HabitTrace",
+    ],
+  },
+  {
+    id: "mobile",
+    title: "Installable mobile web app",
+    summary:
+      "Add HabitTrace to a phone home screen and use it like an app.",
+    description:
+      "The same account works on desktop and phone. On a phone, HabitTrace can be installed from the browser and opens full screen.",
+    points: [
+      "Installs from the browser on iOS and Android",
+      "A phone layout focused on adding, starting and finishing plans",
+      "An offline screen when there is no connection; plans need a connection to load and save",
+    ],
+    highlight: true,
+  },
+];
+
+export const comparison: ComparisonRow[] = [
+  {
+    topic: "What gets recorded",
+    calendar: "What you intended to do, and when.",
+    habittrace: "What you intended, what happened, and why it differed.",
+  },
+  {
+    topic: "After the event",
+    calendar: "The entry stays as it was written.",
+    habittrace: "The plan closes with an outcome you can review later.",
+  },
+  {
+    topic: "Learning over time",
+    calendar: "Left to memory.",
+    habittrace: "Trends and failure patterns from your own history.",
+  },
+  {
+    topic: "Scheduling help",
+    calendar: "Shows free time.",
+    habittrace:
+      "Suggests conflict-free times and shows an experimental completion estimate.",
+  },
+  {
+    topic: "Guidance",
+    calendar: "None.",
+    habittrace: "An AI coach that proposes changes for you to confirm.",
+  },
+];
+
+/** Stated plainly so the site does not overpromise. */
+export const limitations: string[] = [
+  "Success estimates are experimental guidance, not validated probabilities.",
+  "Google Calendar synchronization is one-way, from HabitTrace to Google.",
+  "Push notifications and offline editing are not available.",
+];
+
+// ── Technology ─────────────────────────────────────────────────────────
+
+export const technology: TechItem[] = [
+  {
+    layer: "Web application",
+    name: "Next.js, React and TypeScript",
+    detail:
+      "One responsive application for desktop and phone, installable as a progressive web app.",
+  },
+  {
+    layer: "API",
+    name: "FastAPI (Python)",
+    detail:
+      "Handles tasks, outcomes, analytics, groups and the coach. Every request is tied to the signed-in user.",
+  },
+  {
+    layer: "Data and sign-in",
+    name: "Supabase",
+    detail:
+      "PostgreSQL storage and authentication, including Google sign-in.",
+  },
+  {
+    layer: "AI",
+    name: "Prediction models and a language-model coach",
+    detail:
+      "Custom scoring models produce experimental estimates; a language model powers the conversational coach.",
+  },
+];
+
+export const architecture: {
+  client: ArchitectureNode;
+  api: ArchitectureNode;
+  services: ArchitectureNode[];
+  notes: string[];
+} = {
+  client: {
+    name: "Next.js web app",
+    role: "Browser and installed phone app. Signs in with Supabase and sends the session token with each request.",
+  },
+  api: {
+    name: "FastAPI service",
+    role: "Verifies the token, derives the user from it, and applies all scheduling, analytics and group logic.",
+  },
+  services: [
+    {
+      name: "Supabase",
+      role: "Authentication and PostgreSQL storage for profiles, tasks, outcomes, groups and AI planning records.",
+    },
+    {
+      name: "Prediction models",
+      role: "A scikit-learn pipeline and a newer scoring package that estimate completion and rank candidate times, adjusted by the user's history.",
+    },
+    {
+      name: "Coach language model",
+      role: "Interprets requests and selects from a fixed set of tools. The backend runs the tools and builds any charts from stored data.",
+    },
+    {
+      name: "Google Calendar API",
+      role: "Optional one-way export of tasks as calendar events.",
+    },
+  ],
+  notes: [
+    "Scheduling rules, not the AI, are responsible for removing time conflicts and enforcing planning hours.",
+    "Recording an outcome updates the personal adjustment straight away. It does not retrain the shared model.",
+    "The shared prediction model is trained on synthetic data. Its estimates are presented in the app as experimental.",
+  ],
+};
+
+// ── Screenshots ────────────────────────────────────────────────────────
+// Add approved captures to public/marketing/ and fill in `image`.
+// Capture from a demo account; never publish real user data.
+
+export const screenshots: Screenshot[] = [
+  {
+    id: "today",
+    title: "Today",
+    description:
+      "The desktop Today view with the next plan, Quick Add and outcome logging.",
+    shape: "desktop",
+    image: null,
+  },
+  {
+    id: "insights",
+    title: "Insights",
+    description:
+      "The Insights view showing completion trends and failure patterns.",
+    shape: "desktop",
+    image: null,
+  },
+  {
+    id: "coach",
+    title: "AI Coach",
+    description:
+      "A coach conversation with a proposed plan awaiting confirmation.",
+    shape: "desktop",
+    image: null,
+  },
+  {
+    id: "groups",
+    title: "Groups",
+    description: "A group with shared tasks and the project forecast.",
+    shape: "desktop",
+    image: null,
+  },
+  {
+    id: "mobile-today",
+    title: "Mobile Today",
+    description: "The phone Today screen with the active plan.",
+    shape: "mobile",
+    image: null,
+  },
+  {
+    id: "mobile-outcome",
+    title: "Mobile outcome",
+    description: "The phone outcome sheet with completion choices.",
+    shape: "mobile",
+    image: null,
+  },
+];
+
+/** Screenshot ids shown on the overview page. */
+export const overviewScreenshotIds = ["today", "insights", "mobile-today"];
+
+// ── Team ───────────────────────────────────────────────────────────────
+// Add one entry per member once names, roles, contributions, photographs
+// and contact links have been approved by that member.
+
+export const team: {
+  intro: string;
+  groupPhoto: (MarketingImage & { alt: string }) | null;
+  members: TeamMember[];
+} = {
+  intro:
+    "HabitTrace is designed and built by a team of Computer Science students at the University of Utah as their Capstone project.",
+  groupPhoto: null,
+  members: [],
+};
+
+// ── Demo ───────────────────────────────────────────────────────────────
+
+export const demo: {
+  intro: string;
+  access: { heading: string; body: string };
+  video: { title: string; embedUrl: string | null; note: string };
+  resources: Resource[];
+} = {
+  intro:
+    "Try the live application, watch the walkthrough, and find the project materials in one place.",
+  access: {
+    heading: "Use the live application",
+    body: "HabitTrace runs in the browser. Sign in with Google or create an account with an email address, then add your first plan from the Today screen.",
+  },
+  video: {
+    title: "Product walkthrough",
+    embedUrl: null,
+    note: "The demo video will be embedded here once the final recording is approved.",
+  },
+  resources: [
+    {
+      title: "Feature overview",
+      description: "What HabitTrace does today and how it is built.",
+      href: "/about/features",
+    },
+    {
+      title: "Meet the team",
+      description: "The students behind the project and their roles.",
+      href: "/about/team",
+    },
+    {
+      title: "Source code repository",
+      description:
+        "Link to be added once the public repository URL is verified.",
+      href: null,
+      external: true,
+    },
+    {
+      title: "Demo video",
+      description: "Link to be added once the recording is published.",
+      href: null,
+      external: true,
+    },
+    {
+      title: "Capstone presentation materials",
+      description:
+        "Poster and slides to be added once they are final and approved.",
+      href: null,
+      external: true,
+    },
+  ],
+};
