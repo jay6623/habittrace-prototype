@@ -524,6 +524,9 @@ async function apiFetchUnshared<T>(
     );
   }
 
+  // Reads started while the write was pending can still contain pre-write data.
+  if ((options.method ?? "GET") !== "GET") pendingReads.clear();
+
   if (["POST", "PATCH", "PUT", "DELETE"].includes(options.method ?? "GET") && /^\/(tasks|executions|groups)(\/|$)/.test(path) && !path.endsWith("/personal-preview")) notifyDataChanged();
   if (options.method === "POST" && /^\/planning\/comparisons\/[^/]+\/apply$/.test(path)) notifyDataChanged();
 

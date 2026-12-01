@@ -24,7 +24,7 @@ function client() {
   return { api: exports, requests, setToken(value) { token = value; } };
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
-const finish = request => request.resolve({ ok: true, status: 200, json: async () => [] });
+const finish = (request, body = []) => request.resolve({ ok: true, status: 200, json: async () => body });
 
 test('concurrent identical reads share one request but settled results are not cached', async () => {
   const { api, requests } = client();
@@ -51,4 +51,27 @@ test('different sessions never share an in-flight response', async () => {
   assert.notEqual(requests[0].options.headers.Authorization, requests[1].options.headers.Authorization);
   requests.forEach(finish);
   await Promise.all([first, second]);
+});
+
+test('Today opens with a fresh read after a plan is saved during an in-flight read', async () => {
+  const { api, requests } = client();
+  const date = '2026-12-01';
+  const plan = { id: 'new-plan', planned_date: date };
+  const save = api.createTask(plan);
+  await tick();
+  const beforeSave = api.getTasks(date);
+  await tick();
+  assert.equal(requests.length, 2);
+
+  finish(requests[0], plan);
+  await save;
+  const afterSave = api.getTasks(date);
+  await tick();
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].url, requests[1].url);
+
+  finish(requests[2], [plan]);
+  finish(requests[1]);
+  assert.deepEqual(await afterSave, [plan]);
+  assert.deepEqual(await beforeSave, []);
 });
