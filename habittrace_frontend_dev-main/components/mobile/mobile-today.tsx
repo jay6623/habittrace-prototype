@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useDataRefresh } from "@/lib/refresh";
 import { useAuth } from "@/app/providers";
@@ -95,10 +95,12 @@ export default function MobileToday() {
     inbox.record(next.tone, next.message);
   }
   const [unloggedCount, setUnloggedCount] = useState(0);
+  const latestLoad = useRef(0);
 
   const today = localDateString();
 
   const loadToday = useCallback(async (soft = false) => {
+    const loadId = ++latestLoad.current;
     if (!soft) setLoading(true);
     setLoadError(null);
     try {
@@ -113,6 +115,7 @@ export default function MobileToday() {
       const missingResults = await Promise.allSettled(
         missingTaskIds.map(getTask),
       );
+      if (loadId !== latestLoad.current) return;
       const activeTasks = missingResults.flatMap((result) =>
         result.status === "fulfilled" ? [result.value] : [],
       );
@@ -120,7 +123,11 @@ export default function MobileToday() {
       setTasks([...todayTasks, ...activeTasks].sort(taskSort));
       // History only updates the badge; it must not delay today’s plans.
       void getTasks()
-        .then(allTasks => setUnloggedCount(countUnloggedAttention(allTasks, today)))
+        .then((allTasks) => {
+          if (loadId === latestLoad.current) {
+            setUnloggedCount(countUnloggedAttention(allTasks, today));
+          }
+        })
         .catch(() => {});
       setActiveExecutions(
         active.reduce<Record<string, Execution>>((byTask, execution) => {
@@ -129,9 +136,11 @@ export default function MobileToday() {
         }, {}),
       );
     } catch (caught) {
-      setLoadError(readableError(caught, "We couldn't load today's plans."));
+      if (loadId === latestLoad.current) {
+        setLoadError(readableError(caught, "We couldn't load today's plans."));
+      }
     } finally {
-      if (!soft) setLoading(false);
+      if (loadId === latestLoad.current) setLoading(false);
     }
   }, [today]);
 

@@ -104,7 +104,7 @@ function Plans() {
         setTasks([]);
       }
     } finally {
-      if (id === request.current && !soft) setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   }, [date]);
   useEffect(() => {
@@ -210,9 +210,9 @@ function Plans() {
               Make room for what matters today.
             </p>
           </div>
-          <div className="order-2 lg:order-none flex items-center rounded-xl border border-emerald-100 bg-white p-1 shadow-sm">
+          <div className="order-2 flex w-full items-center rounded-xl border border-emerald-100 bg-white p-1 shadow-sm sm:w-auto lg:order-none">
             <button
-              className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-800"
+              className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-800"
               aria-label="Previous day"
               onClick={() => offset(-1)}
             >
@@ -220,7 +220,7 @@ function Plans() {
             </button>
             <input
               aria-label="Plan date"
-              className="min-h-11 w-[8rem] lg:w-[8.8rem] border-0 bg-transparent px-2 text-sm font-semibold text-slate-800 outline-none"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border-0 bg-transparent px-2 text-base font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-500 sm:w-40 sm:flex-none lg:w-[8.8rem] lg:text-sm"
               type="date"
               value={date}
               onChange={(e) => {
@@ -228,7 +228,7 @@ function Plans() {
               }}
             />
             <button
-              className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-800"
+              className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-800"
               aria-label="Next day"
               onClick={() => offset(1)}
             >
