@@ -78,6 +78,7 @@ export function describeApiError(caught: unknown, fallback: string): string {
   if (caught instanceof ApiError) {
     if (caught.status === 401) return "Your session has expired. Please sign in again.";
     if (caught.status === 403) return caught.detail ?? "Only the group owner can do that.";
+    if (caught.code === "project_setup_required") return caught.detail ?? "Project features need a database update. Contact the app administrator.";
     if (caught.status === 503) return "The server is temporarily unavailable. Try again shortly.";
     if (caught.detail) return caught.detail;
     return fallback;

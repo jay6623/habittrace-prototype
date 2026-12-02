@@ -787,3 +787,47 @@ def test_reply_to_missing_or_foreign_announcement_returns_404(
     assert missing.status_code == 404
     assert stranger.status_code == 404
     assert database.rows.get("group_announcement_replies", []) == []
+
+
+@pytest.mark.parametrize("role", ["owner", "admin"])
+def test_admin_can_delete_announcement(authenticated_client, role):
+    database = _use_memory_database()
+    _set_role(database, OWN_GROUP_ID, str(USER_ID), role)
+    database.rows["group_announcements"] = [
+        {"id": ANNOUNCEMENT_ID, "group_id": OWN_GROUP_ID, "author_id": OTHER_ID}
+    ]
+    response = authenticated_client.delete(
+        f"/groups/{OWN_GROUP_ID}/announcements/{ANNOUNCEMENT_ID}"
+    )
+    assert response.status_code == 204
+    assert response.content == b""
+    assert database.rows["group_announcements"] == []
+    assert authenticated_client.delete(
+        f"/groups/{OWN_GROUP_ID}/announcements/{ANNOUNCEMENT_ID}"
+    ).status_code == 404
+
+
+def test_member_cannot_delete_even_own_announcement(authenticated_client):
+    database = _use_memory_database()
+    _set_role(database, OWN_GROUP_ID, str(USER_ID), "member")
+    database.rows["group_announcements"] = [
+        {"id": ANNOUNCEMENT_ID, "group_id": OWN_GROUP_ID, "author_id": str(USER_ID)}
+    ]
+    response = authenticated_client.delete(
+        f"/groups/{OWN_GROUP_ID}/announcements/{ANNOUNCEMENT_ID}"
+    )
+    assert response.status_code == 403
+    assert len(database.rows["group_announcements"]) == 1
+
+
+def test_delete_announcement_cannot_cross_groups(authenticated_client):
+    database = _use_memory_database()
+    database.rows["group_announcements"] = [
+        {"id": ANNOUNCEMENT_ID, "group_id": FOREIGN_GROUP_ID, "author_id": OTHER_ID}
+    ]
+    for group_id in (OWN_GROUP_ID, FOREIGN_GROUP_ID):
+        response = authenticated_client.delete(
+            f"/groups/{group_id}/announcements/{ANNOUNCEMENT_ID}"
+        )
+        assert response.status_code == 404
+    assert len(database.rows["group_announcements"]) == 1

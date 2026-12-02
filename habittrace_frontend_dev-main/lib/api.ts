@@ -1444,6 +1444,10 @@ export async function createGroupAnnouncement(
   });
 }
 
+export async function deleteGroupAnnouncement(groupId: string, announcementId: string): Promise<void> {
+  return apiFetch<void>(`/groups/${groupId}/announcements/${announcementId}`, { method: "DELETE" });
+}
+
 export async function replyToGroupAnnouncement(
   groupId: string,
   announcementId: string,

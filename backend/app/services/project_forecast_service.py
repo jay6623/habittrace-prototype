@@ -3,7 +3,15 @@
 from datetime import datetime, time, timedelta, timezone
 from uuid import UUID
 
-from ..core.errors import DomainValidationError, PermissionDeniedError, ResourceNotFoundError
+from postgrest.exceptions import APIError
+
+from ..core.errors import (
+    DomainValidationError,
+    PermissionDeniedError,
+    ProjectSetupRequiredError,
+    RepositoryError,
+    ResourceNotFoundError,
+)
 from ..repositories.base import BaseRepository
 from ..utils.timezone import get_timezone
 
@@ -15,9 +23,26 @@ class ProjectForecastService(BaseRepository):
         super().__init__(groups.groups.db)
         self.groups = groups
 
+    def _execute(self, query, **kwargs):
+        try:
+            return super()._execute(query, **kwargs)
+        except RepositoryError as exc:
+            cause = exc.__cause__
+            if isinstance(cause, APIError) and cause.code in {
+                "42P01", "42703", "PGRST200", "PGRST204", "PGRST205",
+            }:
+                raise ProjectSetupRequiredError() from exc
+            raise
+
     def _rows(self, table, group_id):
+        # Explicit columns also detect a partially applied project migration.
+        columns = {
+            "group_members": "*,shared_minutes_per_day,capacity_until",
+            "group_task_assignees": "*,shared_remaining_minutes,remaining_updated_at",
+        }.get(table, "*")
         return (
-            self._execute(self.db.table(table).select("*").eq("group_id", str(group_id))).data or []
+            self._execute(self.db.table(table).select(columns).eq("group_id", str(group_id))).data
+            or []
         )
 
     def forecast(self, user_id, group_id, timezone_name="UTC", now=None):

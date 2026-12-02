@@ -276,6 +276,16 @@ class GroupRepository(BaseRepository):
         )
         return response.data[0] if response.data else None
 
+    def delete_announcement(self, group_id: str, announcement_id: str) -> bool:
+        # The database cascades replies in the same transaction.
+        response = self._execute(
+            self.db.table(self.announcements_table)
+            .delete()
+            .eq("group_id", group_id)
+            .eq("id", announcement_id)
+        )
+        return bool(response.data)
+
     def create_reply(self, data: JsonRow) -> JsonRow:
         response = self._execute(
             self.db.table(self.replies_table).insert(data),

@@ -265,6 +265,15 @@ class GroupService:
         threads = self._with_threads([created], [])
         return threads[0]
 
+    def delete_announcement(self, user_id: UUID, group_id: UUID, announcement_id: UUID) -> None:
+        membership = self._require_member(group_id, user_id)
+        if not self._is_admin_or_owner(membership["role"]):
+            raise PermissionDeniedError(
+                "Only the group owner or an admin can delete an announcement."
+            )
+        if not self.groups.delete_announcement(str(group_id), str(announcement_id)):
+            raise ResourceNotFoundError("Announcement not found.")
+
     def create_reply(
         self,
         user_id: UUID,

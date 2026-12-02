@@ -46,6 +46,15 @@ class DatabaseUnavailableError(ApplicationError):
     default_detail = "The database is temporarily unavailable."
 
 
+class ProjectSetupRequiredError(ApplicationError):
+    status_code = 503
+    code = "project_setup_required"
+    default_detail = (
+        "Project features need a database update. Ask the app administrator to complete "
+        "the project database setup. Shared tasks and announcements are still available."
+    )
+
+
 class RepositoryError(ApplicationError):
     status_code = 500
     code = "repository_error"

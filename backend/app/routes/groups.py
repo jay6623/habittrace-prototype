@@ -231,6 +231,20 @@ def create_group_announcement(
     return service.create_announcement(user_id, group_id, body)
 
 
+@router.delete(
+    "/{group_id}/announcements/{announcement_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_group_announcement(
+    group_id: UUID,
+    announcement_id: UUID,
+    user_id: CurrentUserId,
+    service: GroupServiceDep,
+):
+    service.delete_announcement(user_id, group_id, announcement_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post(
     "/{group_id}/announcements/{announcement_id}/replies",
     response_model=GroupAnnouncementReplyResponse,

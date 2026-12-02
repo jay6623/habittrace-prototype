@@ -420,3 +420,48 @@ def test_all_split_blocks_include_other_blocks_in_daily_load(authenticated_clien
     if same_day:
         assert all(b["daily_minutes"] >= split["total_minutes"] for b in split["blocks"])
     assert all("feature_snapshot" in b and "prediction_snapshot" in b for b in split["blocks"])
+
+
+@pytest.mark.parametrize("code", ["42P01", "42703", "PGRST204", "PGRST205"])
+def test_missing_project_schema_reports_setup_not_retry(
+    authenticated_client, intelligence, monkeypatch, code
+):
+    from postgrest.exceptions import APIError
+
+    from .fake_supabase import MemoryQuery
+
+    original = MemoryQuery.execute
+
+    def execute(query):
+        if query.table_name == "group_task_dependencies":
+            raise APIError(
+                {"code": code, "message": "missing schema object", "details": None, "hint": None}
+            )
+        return original(query)
+
+    monkeypatch.setattr(MemoryQuery, "execute", execute)
+    response = authenticated_client.get(GROUP + "/forecast")
+    assert response.status_code == 503
+    assert response.json()["code"] == "project_setup_required"
+    assert "database update" in response.json()["detail"]
+    assert "missing schema object" not in response.text
+
+
+def test_other_database_failures_are_not_reported_as_missing_setup(
+    authenticated_client, intelligence, monkeypatch
+):
+    from postgrest.exceptions import APIError
+
+    from .fake_supabase import MemoryQuery
+
+    original = MemoryQuery.execute
+
+    def execute(query):
+        if query.table_name == "group_task_dependencies":
+            raise APIError({"code": "42501", "message": "denied", "details": None, "hint": None})
+        return original(query)
+
+    monkeypatch.setattr(MemoryQuery, "execute", execute)
+    response = authenticated_client.get(GROUP + "/forecast")
+    assert response.status_code == 500
+    assert response.json()["code"] == "repository_error"

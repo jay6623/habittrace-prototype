@@ -328,3 +328,31 @@ Verify without production credentials:
 ```bash
 node supabase/tests/planning_intelligence.test.mjs /path/to/pglite/dist/index.js
 ```
+
+### Project tab: database setup required
+
+If Groups → Project reports a database update is required, apply
+`planning_intelligence_schema.sql` in the **primary** Supabase SQL Editor after
+the prerequisites above. Repeated retries cannot create missing database objects.
+The API returns `503 project_setup_required` for missing project tables/columns;
+network outages and other database errors remain distinct.
+
+Read-only verification in that SQL Editor (no user records are returned):
+
+```sql
+select planning_timezone_name from public.groups limit 0;
+select shared_minutes_per_day, capacity_until from public.group_members limit 0;
+select shared_remaining_minutes, remaining_updated_at from public.group_task_assignees limit 0;
+select group_id from public.group_task_dependencies limit 0;
+select group_id from public.group_project_milestones limit 0;
+select group_id from public.group_help_requests limit 0;
+```
+
+If SQL succeeds but the API still reports missing objects, reload the PostgREST
+schema cache with `notify pgrst, 'reload schema';`, then use **Check again**.
+Groups tasks and announcements remain accessible while project setup is incomplete.
+
+Announcement deletion needs no new migration: owners/admins can delete through
+`DELETE /groups/{group_id}/announcements/{announcement_id}`. The existing
+`group_announcements_schema.sql` foreign key deletes that announcement's replies
+in the same transaction. Ordinary members cannot delete announcements.

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
+  ApiError,
   setProjectTimezone,
   editProjectMilestone,
   removeProjectMilestone,
@@ -51,6 +52,7 @@ export default function ProjectForecastPanel({
 }) {
   const [data, setData] = useState<ProjectForecast | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [setupRequired, setSetupRequired] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [task, setTask] = useState("");
@@ -74,8 +76,10 @@ export default function ProjectForecastPanel({
     try {
       const next = await getProjectForecast(groupId);
       setData(next);
+      setSetupRequired(false);
       setError(null);
     } catch (e) {
+      setSetupRequired(e instanceof ApiError && e.code === "project_setup_required");
       setError(
         describeApiError(
           e,
@@ -86,18 +90,23 @@ export default function ProjectForecastPanel({
   }, [groupId]);
   useEffect(() => {
     let active = true;
+    setData(null);
+    setError(null);
+    setSetupRequired(false);
     getProjectForecast(groupId)
       .then((d) => {
-        if (active) setData(d);
+        if (active) { setData(d); setError(null); setSetupRequired(false); }
       })
       .catch((e) => {
-        if (active)
+        if (active) {
+          setSetupRequired(e instanceof ApiError && e.code === "project_setup_required");
           setError(
             describeApiError(
               e,
               "Project estimates are unavailable. Your shared tasks still work.",
             ),
           );
+        }
       });
     return () => {
       active = false;
@@ -114,6 +123,7 @@ export default function ProjectForecastPanel({
       setMessage(success);
       await load();
     } catch (e) {
+      setSetupRequired(e instanceof ApiError && e.code === "project_setup_required");
       setError(
         describeApiError(
           e,
@@ -219,7 +229,7 @@ export default function ProjectForecastPanel({
         >
           {error}{" "}
           <button className="underline" onClick={() => void load()}>
-            Retry
+            {setupRequired ? "Check again" : "Retry"}
           </button>
         </div>
       )}
@@ -231,7 +241,7 @@ export default function ProjectForecastPanel({
           {message}
         </p>
       )}
-      {data && (
+      {data && !setupRequired && (
         <>
           {isAdmin && (
             <details className="rounded-xl border border-slate-200 bg-white p-4">

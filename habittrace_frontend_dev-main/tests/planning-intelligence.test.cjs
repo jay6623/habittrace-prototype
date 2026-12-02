@@ -7,7 +7,7 @@ const ts=require('typescript');
 const React=require('react');
 const {renderToStaticMarkup}=require('react-dom/server');
 const frontend=path.resolve(__dirname,'..');
-for(const ext of ['.ts','.tsx']) require.extensions[ext]=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,filename);
+for(const ext of ['.ts','.tsx']) require.extensions[ext]=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,filename);
 const load=Module._load;
 let refreshes=0;
 Module._load=function(request,...args){
@@ -87,4 +87,30 @@ test('reported start can be matched prospectively without inventing an end',()=>
  const result=buildOutcomeInput({...EMPTY_OUTCOME_DRAFT,choice:'completed',actualStartAt:'2026-11-20T10:00',minutesSpent:'35'}, {now:new Date('2026-11-24T12:00:00Z')});
  assert.equal(result.ok,true);assert.ok(result.input.actual_start_time);assert.equal(result.input.actual_end_time,undefined);
  assert.equal(result.input.active_minutes,35);assert.equal(result.input.actual_end_unknown,true);
+});
+
+const Announcements=require('../components/group/group-announcements.tsx').default;
+test('announcement delete is restricted to admins and explains reply deletion before confirmation',()=>{
+ const announcement={id:'a1',title:'Team notice',body:'Details',author_id:'other',author_name:'Alex',created_at:'2026-12-01T10:00:00Z',replies:[]};
+ const states={0:[announcement],1:false,8:'a1',11:true};
+ const admin=renderStates(Announcements,{groupId:'g1',role:'admin',currentUserId:'me'},states);
+ assert.match(admin,/Delete announcement/);
+ assert.match(admin,/all its replies/);
+ assert.match(admin,/cannot be undone/);
+ const member=renderStates(Announcements,{groupId:'g1',role:'member',currentUserId:'me'},states);
+ assert.doesNotMatch(member,/Delete announcement/);
+});
+test('project schema errors explain setup and offer a deliberate recheck',()=>{
+ const detail='Project features need a database update.';
+ const html=renderStates(ProjectForecast,{groupId:'g1',userId:'me',tasks:[],isAdmin:true},{1:detail,2:true});
+ assert.match(html,/database update/);assert.match(html,/Check again/);assert.doesNotMatch(html,/>Retry</);
+ const {describeApiError}=require('../lib/group.ts');
+ assert.equal(describeApiError(new api.ApiError(detail,503,detail,'project_setup_required'),'Fallback'),detail);
+});
+test('announcement delete handles an empty 204 response and refreshes group data',async()=>{
+ let call;global.fetch=async(url,options)=>{call={url,options};return new Response(null,{status:204})};
+ const before=refreshes;
+ assert.equal(await api.deleteGroupAnnouncement('g1','a1'),undefined);
+ assert.match(call.url,/groups\/g1\/announcements\/a1$/);
+ assert.equal(call.options.method,'DELETE');assert.equal(refreshes,before+1);
 });

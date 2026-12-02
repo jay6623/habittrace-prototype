@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   createGroupAnnouncement,
+  deleteGroupAnnouncement,
   getGroupAnnouncements,
   replyToGroupAnnouncement,
   type GroupAnnouncement,
@@ -63,6 +64,9 @@ export default function GroupAnnouncements({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [replyDraft, setReplyDraft] = useState("");
   const [replying, setReplying] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -118,10 +122,27 @@ export default function GroupAnnouncements({
     }
   }
 
+  async function removeAnnouncement() {
+    if (!selected || !canPost || deleting || replying) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteGroupAnnouncement(groupId, selected.id);
+      setAnnouncements((current) => current.filter((item) => item.id !== selected.id));
+      setSelectedId(null);
+      setConfirmDelete(false);
+      setReplyDraft("");
+    } catch (caught) {
+      setDeleteError(describeApiError(caught, "We couldn't delete that announcement."));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   async function postReply() {
     if (!selected) return;
     const body = replyDraft.trim();
-    if (!body || replying) return;
+    if (!body || replying || deleting || confirmDelete) return;
     setReplying(true);
     setError(null);
     try {
@@ -231,6 +252,8 @@ export default function GroupAnnouncements({
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
                     onClick={() => {
                       setSelectedId(announcement.id);
+                      setConfirmDelete(false);
+                      setDeleteError(null);
                       setReplyDraft("");
                     }}
                     type="button"
@@ -272,7 +295,25 @@ export default function GroupAnnouncements({
       )}
 
       {selected && (
-        <Dialog onClose={() => setSelectedId(null)} title={selected.title}>
+        <Dialog onClose={() => { if (!deleting) setSelectedId(null); }} title={selected.title}>
+          {canPost && (
+            <div className="mb-4 rounded-xl border border-rose-100 p-3">
+              {confirmDelete ? (
+                <>
+                  <p className="text-sm text-slate-700">Delete this announcement and all its replies? This cannot be undone.</p>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60" disabled={deleting || replying} onClick={() => void removeAnnouncement()}>
+                      {deleting ? "Deleting…" : "Delete announcement"}
+                    </button>
+                    <button type="button" className={secondaryButton} disabled={deleting} onClick={() => { setConfirmDelete(false); setDeleteError(null); }}>Cancel</button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" className="text-sm font-medium text-rose-700 hover:underline" disabled={replying} onClick={() => setConfirmDelete(true)}>Delete announcement</button>
+              )}
+              {deleteError && <p role="alert" className="mt-2 text-sm text-rose-700">{deleteError}</p>}
+            </div>
+          )}
           <div className="mb-4 flex items-center gap-3">
             <MemberAvatar
               avatarUrl={selected.author_avatar_url}
@@ -331,7 +372,7 @@ export default function GroupAnnouncements({
             />
             <button
               className={secondaryButton}
-              disabled={replying || !replyDraft.trim()}
+              disabled={replying || deleting || confirmDelete || !replyDraft.trim()}
               type="submit"
             >
               {replying ? "Replying…" : "Reply"}
