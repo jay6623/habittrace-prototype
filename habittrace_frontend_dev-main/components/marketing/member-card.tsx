@@ -120,6 +120,18 @@ export default function MemberCard({ member }: { member: TeamMember }) {
           <div className="mx-auto w-full max-w-72">
             {portrait(true)}
             {emailLink()}
+            {member.links.length > 0 && (
+              <ul className="mt-1 flex flex-wrap gap-x-4">
+                {member.links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-950 underline underline-offset-4"
+                      {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="space-y-5 text-base leading-7 text-slate-600">
             {(member.biography ?? member.contributions).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

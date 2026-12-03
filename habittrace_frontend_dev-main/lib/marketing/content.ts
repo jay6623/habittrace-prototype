@@ -535,6 +535,94 @@ export const team: {
       },
       links: [],
     },
+    {
+      name: "Hyungju (Paul) Cha",
+      email: "paul20337@gmail.com",
+      role: "Machine Learning & Mobile Developer",
+      contributions: [
+        "Contributed to machine learning, the AI Coach system, and a mobile-friendly interface with PWA support for HabitTrace.",
+      ],
+      biography: [
+        "I am a senior at the University of Utah pursuing a Bachelor's degree in Computer Science, with an expected graduation date of December 2026. My main interests are software engineering, artificial intelligence, machine learning, and computer vision. I enjoy building applications that solve real-world problems and make technology more useful in everyday life.",
+        "For my senior capstone project, HabitTrace, I contributed to machine learning development, the AI Coach system, and mobile application development. I worked on integrating large language models with user activity data to provide personalized recommendations and help users better understand their habits. I also developed a mobile-friendly interface and implemented Progressive Web App (PWA) support, allowing users to install and access HabitTrace directly from their phones.",
+        "Throughout my undergraduate studies, I have gained experience in backend development, database systems, data analysis, and machine learning through various academic and team projects. I enjoy learning new technologies, solving technical problems, and collaborating with others to build practical software solutions.",
+        "After graduation, I hope to continue developing my technical skills and pursue a career in software engineering or artificial intelligence.",
+      ],
+      photo: {
+        src: "/Hyungju_Cha_profile%20photo.jpeg",
+        width: 1378,
+        height: 1772,
+      },
+      links: [
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/hyungjucha" },
+      ],
+    },
+    {
+      name: "Yen Yee Tan",
+      email: "yenyee1701@gmail.com",
+      role: "Full-Stack Developer & Product-Focused Engineer",
+      contributions: [
+        "Developed user-centered features, interactive dashboards, and AI-powered functionalities for HabitTrace, focusing on solving real-world user problems, improving user experience, and transforming ideas into practical software solutions.",
+      ],
+      biography: [
+        "I am Yen Yee Tan, a Computer Science student at the University of Utah pursuing a Bachelor of Science degree. I am passionate about building software that solves real-world problems, improves user experiences, and makes technology more intuitive and accessible.",
+        "For my capstone project, HabitTrace, I contribute to full-stack development, user interface design, interactive dashboards, and AI-powered features. My approach to software development begins with understanding users’ needs and identifying their pain points, rather than simply implementing technical functionalities. I enjoy exploring how thoughtful design and intelligent systems can improve the way people interact with technology.",
+        "Beyond my capstone, I have experience developing enterprise software solutions, including an employee attendance and workforce management system for a retail company in Malaysia. This experience has strengthened my understanding of how technology can address operational challenges and improve everyday workflows.",
+        "I am also enthusiastic about AI-assisted development and vibe coding. I enjoy leveraging AI tools to rapidly prototype ideas, experiment with new technologies, and accelerate the process of turning concepts into functional products while maintaining software quality and reliability.",
+        "My interests lie at the intersection of software engineering, artificial intelligence, product development, and human-centered design. My goal is to create meaningful, scalable, and user-focused products that deliver genuine value to individuals and businesses.",
+      ],
+      photo: {
+        src: "/Yen_Yee_Tan_profile_phot.jpg",
+        width: 2160,
+        height: 2673,
+      },
+      links: [
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/yen-yee-tan-588512316" },
+      ],
+    },
+    {
+      name: "Seongjin Hwang",
+      email: "hseongjin990@gmail.com",
+      role: "Full-Stack Software Developer",
+      contributions: [
+        "Developed full-stack features, scheduling tools, user analytics, and automated testing for HabitTrace.",
+      ],
+      biography: [
+        "I am Seongjin Hwang, a Computer Science student at the University of Utah. I enjoy building practical software, exploring new technologies, and finding ways to solve everyday problems through technology.",
+        "For my capstone project, HabitTrace, I work on both frontend and backend development, focusing on scheduling features, personalized analytics, user experience, and automated testing. Working on this project has helped me gain hands-on experience in building a complete web application while collaborating with other developers.",
+        "Outside of my capstone, I have gained experience in software development through internships and personal projects. I have worked with AI-powered applications, cloud storage, database integration, and full-stack web development. I also enjoy exploring the intersection of technology, business, and finance.",
+        "Outside of technology, I enjoy playing soccer, working out, running, and traveling. I like challenging myself, learning new things, and working with people from different backgrounds.",
+        "After graduation, I hope to pursue a career in software engineering, build products that people find useful, and continue growing both technically and professionally.",
+      ],
+      photo: {
+        src: "/Seongjin_Hwang_profile_Photo.jpg",
+        width: 2160,
+        height: 2880,
+      },
+      links: [],
+    },
+    {
+      name: "Lukai (Luke) Sheng",
+      email: "lukai.sheng719@gmail.com",
+      role: "Frontend & Feature Developer",
+      contributions: [
+        "Built the gamification system, group roles and permissions, and much of the frontend for HabitTrace.",
+      ],
+      biography: [
+        "I am Lukai (Luke) Sheng, a Computer Science student at the University of Utah graduating in December 2026. I enjoy building software that people actually see and use, where a clean, friendly interface sits on top of solid backend logic.",
+        "For my capstone project, HabitTrace, I work mainly on the frontend in Next.js, connecting it to our FastAPI backend and Supabase database. I own two major features: the gamification system, which rewards users with XP, levels, streaks, achievements, and milestones for following through on their habits, and group roles and shared work, including a permission matrix that lets group owners decide what admins and members can do. I have also contributed to environment setup, model training, deployment, and our demo presentations.",
+        "Beyond my capstone, I have taken courses in computer systems, databases, computer graphics, and machine learning, and I have built Android apps with Kotlin and Jetpack Compose.",
+        "After graduation, I hope to work as a software engineer, building useful products while continuing to grow as a developer.",
+      ],
+      photo: {
+        src: "/Luaki_profile_photo.jpg",
+        width: 2160,
+        height: 2880,
+      },
+      links: [
+        { label: "GitHub", href: "https://github.com/M0nK-M" },
+      ],
+    },
   ],
 };
 
