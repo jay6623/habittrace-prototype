@@ -34,7 +34,7 @@ def _aware_utc(value: object, *, column: str) -> datetime:
     raw: Any = value
     if raw is None or pd.isna(raw):
         raise ValueError(f"{column} cannot contain null timestamps")
-    result = pd.Timestamp(raw).to_pydatetime()
+    result: datetime = pd.Timestamp(raw).to_pydatetime()
     if result.tzinfo is None or result.utcoffset() is None:
         raise ValueError(f"{column} must contain timezone-aware timestamps")
     return result.astimezone(UTC)

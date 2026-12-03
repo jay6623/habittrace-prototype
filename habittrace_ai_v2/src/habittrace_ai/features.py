@@ -64,7 +64,7 @@ def _aware_datetime(value: object, *, field: str) -> datetime:
     if raw is None or pd.isna(raw):
         raise ValueError(f"{field} must be a timezone-aware datetime")
     timestamp = pd.Timestamp(raw)
-    result = timestamp.to_pydatetime()
+    result: datetime = timestamp.to_pydatetime()
     if result.tzinfo is None or result.utcoffset() is None:
         raise ValueError(f"{field} must be timezone-aware")
     return result

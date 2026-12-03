@@ -34,7 +34,7 @@ def _aware_utc(value: object, *, field: str) -> datetime:
     raw: Any = value
     if raw is None or pd.isna(raw):
         raise ValueError(f"{field} must be a timezone-aware datetime")
-    result = pd.Timestamp(raw).to_pydatetime()
+    result: datetime = pd.Timestamp(raw).to_pydatetime()
     if result.tzinfo is None or result.utcoffset() is None:
         raise ValueError(f"{field} must be timezone-aware")
     return result.astimezone(UTC)
