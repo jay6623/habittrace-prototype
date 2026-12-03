@@ -81,6 +81,7 @@ export interface TeamMember {
   name: string;
   role: string;
   contributions: string[];
+  biography?: string[];
   /** `null` until an approved photograph is added to public/marketing/. */
   photo: MarketingImage | null;
   /** Only links the member has approved for publication. */
@@ -116,6 +117,7 @@ export const site = {
 export const navigation: NavItem[] = [
   { label: "Overview", href: "/about" },
   { label: "Features", href: "/about/features" },
+  { label: "Tutorial", href: "/about/tutorial" },
   { label: "Team", href: "/about/team" },
   { label: "Demo", href: "/about/demo" },
 ];
@@ -438,7 +440,7 @@ export const screenshots: Screenshot[] = [
       "The Insights view showing completion trends and failure patterns.",
     shape: "desktop",
     image: {
-      src: "/Insight_page_screenshot.png",
+      src: "/marketing/insights-desktop.png",
       width: 2880,
       height: 1626,
     },
@@ -449,32 +451,44 @@ export const screenshots: Screenshot[] = [
     description:
       "A coach conversation with a proposed plan awaiting confirmation.",
     shape: "desktop",
-    image: null,
+    image: {
+      src: "/AI_coach_screenshot.png",
+      width: 2880,
+      height: 1616,
+    },
   },
   {
     id: "groups",
     title: "Groups",
-    description: "A group with shared tasks and the project forecast.",
+    description: "The Groups screen with shared tasks, assignees, announcements, and progress sharing.",
     shape: "desktop",
-    image: null,
+    image: {
+      src: "/Insight_page_screenshot.png",
+      width: 2880,
+      height: 1622,
+    },
   },
   {
     id: "mobile-today",
     title: "Mobile Today",
-    description: "The phone Today screen with the active plan.",
+    description: "The phone Today screen with Quick Add and Log outcome controls.",
     shape: "mobile",
     image: {
-      src: "/mobile_screeshot.png",
-      width: 998,
-      height: 1450,
+      src: "/mobile_today_screenshot.png",
+      width: 1004,
+      height: 1444,
     },
   },
   {
-    id: "mobile-outcome",
-    title: "Mobile outcome",
-    description: "The phone outcome sheet with completion choices.",
+    id: "mobile-insights",
+    title: "Mobile Insights",
+    description: "The phone Insights screen with completion metrics and execution trends.",
     shape: "mobile",
-    image: null,
+    image: {
+      src: "/mobile_output_screeshot.png",
+      width: 998,
+      height: 1450,
+    },
   },
 ];
 
@@ -492,8 +506,33 @@ export const team: {
 } = {
   intro:
     "HabitTrace is designed and built by a team of Computer Science students at the University of Utah as their Capstone project.",
-  groupPhoto: null,
-  members: [],
+  groupPhoto: {
+    src: "/HabitTrace_Team.jpg",
+    width: 1500,
+    height: 900,
+    alt: "The HabitTrace team standing together.",
+  },
+  members: [
+    {
+      name: "Dongjoo Lee",
+      role: "Full-Stack & AI Developer",
+      contributions: [
+        "Developed AI prediction models, backend APIs, and advanced planning features for HabitTrace.",
+      ],
+      biography: [
+        "I am Dongjoo Lee, a Computer Science student at the University of Utah with a minor in Mathematics. I am interested in building practical software that combines artificial intelligence with reliable, user-friendly systems.",
+        "For my capstone project, HabitTrace, I develop AI-powered planning and prediction features that help users connect their schedules with actual task outcomes. My contributions span frontend development, backend APIs, database integration, and machine learning. This work has strengthened my ability to translate ideas into working features and collaborate across different parts of a software application.",
+        "Beyond my capstone, I have explored natural language processing, reinforcement learning, and systems programming through academic projects. These experiences include implementing tokenization and transformer models, training learning agents, and developing a Unix shell with process management and job control.",
+        "I aim to pursue a career in software engineering or applied AI, creating useful products while continuing to deepen my understanding of the systems that support them.",
+      ],
+      photo: {
+        src: "/DongjooLee_profile_photo.JPG",
+        width: 591,
+        height: 591,
+      },
+      links: [],
+    },
+  ],
 };
 
 // ── Demo ───────────────────────────────────────────────────────────────
@@ -516,6 +555,11 @@ export const demo: {
     note: "The demo video will be embedded here once the final recording is approved.",
   },
   resources: [
+    {
+      title: "New user tutorial",
+      description: "Get started in five short steps, with screenshots and links to the built-in guided tour.",
+      href: "/about/tutorial",
+    },
     {
       title: "Feature overview",
       description: "What HabitTrace does today and how it is built.",

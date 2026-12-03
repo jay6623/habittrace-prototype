@@ -9,7 +9,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
       <Container>
         {/* Phones: brand and CTA on the first row, page links on the second. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 sm:h-16 sm:flex-nowrap">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 md:h-16 md:flex-nowrap">
           <Link
             href="/about"
             className="flex min-h-14 items-center gap-2.5 rounded-lg sm:min-h-0"
@@ -22,7 +22,7 @@ export default function SiteHeader() {
           </Link>
           <nav
             aria-label="Website"
-            className="order-last -mx-3 w-[calc(100%+1.5rem)] border-t border-slate-200/80 sm:order-none sm:mx-0 sm:w-auto sm:border-0"
+            className="order-last -mx-3 w-[calc(100%+1.5rem)] border-t border-slate-200/80 md:order-none md:mx-0 md:w-auto md:border-0"
           >
             <NavLinks items={navigation} />
           </nav>

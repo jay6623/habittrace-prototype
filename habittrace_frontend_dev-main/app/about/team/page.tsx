@@ -6,7 +6,8 @@ import {
   PendingTag,
   SectionHeading,
 } from "@/components/marketing/ui";
-import { site, team, type TeamMember } from "@/lib/marketing/content";
+import { site, team } from "@/lib/marketing/content";
+import MemberCard from "@/components/marketing/member-card";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -14,56 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/team" },
 };
 
-/** Number of empty cards shown while `team.members` is empty. Layout only. */
-const PLACEHOLDER_CARDS = 4;
-
-function MemberCard({ member }: { member: TeamMember }) {
-  return (
-    <li>
-      {member.photo ? (
-        <Image
-          src={member.photo.src}
-          width={member.photo.width}
-          height={member.photo.height}
-          alt={`Portrait of ${member.name}`}
-          className="aspect-square w-full rounded-2xl object-cover"
-        />
-      ) : (
-        <div className="flex aspect-square w-full items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50">
-          <PendingTag>Photo pending</PendingTag>
-        </div>
-      )}
-      <h3 className="mt-5 text-lg font-semibold text-slate-950">
-        {member.name}
-      </h3>
-      <p className="text-sm font-medium text-emerald-700">{member.role}</p>
-      {member.contributions.length > 0 && (
-        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[0.95rem] leading-6 text-slate-600">
-          {member.contributions.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-      {member.links.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-x-4">
-          {member.links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-950 underline decoration-slate-300 decoration-2 underline-offset-4 hover:decoration-emerald-500"
-                {...(link.href.startsWith("http")
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
+/** Keep a place for every team member until their profile is supplied. */
+const TEAM_SIZE = 5;
 
 function PlaceholderCard() {
   return (
@@ -74,14 +27,14 @@ function PlaceholderCard() {
       <p className="mt-5 text-lg font-semibold text-slate-400">Full name</p>
       <p className="text-sm font-medium text-slate-400">Role</p>
       <p className="mt-3 text-[0.95rem] leading-6 text-slate-400">
-        Individual contributions and approved contact links appear here.
+        Profile and introduction coming soon.
       </p>
     </li>
   );
 }
 
 export default function TeamPage() {
-  const hasMembers = team.members.length > 0;
+  const pendingMembers = Math.max(0, TEAM_SIZE - team.members.length);
 
   return (
     <>
@@ -99,7 +52,8 @@ export default function TeamPage() {
               height={team.groupPhoto.height}
               alt={team.groupPhoto.alt}
               priority
-              className="aspect-[16/9] w-full rounded-3xl object-cover sm:aspect-[21/9]"
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="h-auto w-full rounded-3xl"
             />
           ) : (
             <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center sm:aspect-[21/9]">
@@ -120,25 +74,13 @@ export default function TeamPage() {
             Roles and individual contributions to the project.
           </SectionHeading>
 
-          {!hasMembers && (
-            <p
-              role="note"
-              className="mt-8 max-w-2xl rounded-xl bg-amber-100 px-4 py-3 text-sm leading-6 text-amber-950"
-            >
-              Team information has not been added yet. The cards below show the
-              layout only; the number of cards does not reflect the size of the
-              team.
-            </p>
-          )}
-
-          <ul className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
-            {hasMembers
-              ? team.members.map((member) => (
-                  <MemberCard key={member.name} member={member} />
-                ))
-              : Array.from({ length: PLACEHOLDER_CARDS }, (_, index) => (
-                  <PlaceholderCard key={index} />
-                ))}
+          <ul className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {team.members.map((member) => (
+              <MemberCard key={member.name} member={member} />
+            ))}
+            {Array.from({ length: pendingMembers }, (_, index) => (
+              <PlaceholderCard key={`pending-${index}`} />
+            ))}
           </ul>
         </Container>
       </section>

@@ -8,8 +8,8 @@ export default function ReviewBanner() {
       role="note"
       className="bg-amber-100 px-5 py-2 text-center text-xs font-medium leading-5 text-amber-950 sm:text-sm"
     >
-      Development preview. Team details, screenshots and demo links are
-      placeholders awaiting final content.
+      Development preview. Some team profiles and demo materials are still
+      being finalized.
     </div>
   );
 }

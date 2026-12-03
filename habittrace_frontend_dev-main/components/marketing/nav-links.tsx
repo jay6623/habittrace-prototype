@@ -8,7 +8,7 @@ import type { NavItem } from "@/lib/marketing/content";
 export default function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-1">
+    <ul className="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
       {items.map((item) => {
         const current = pathname === item.href;
         return (
