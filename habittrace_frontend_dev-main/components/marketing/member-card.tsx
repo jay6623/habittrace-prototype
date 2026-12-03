@@ -44,6 +44,17 @@ export default function MemberCard({ member }: { member: TeamMember }) {
     );
   }
 
+  function emailLink() {
+    return member.email ? (
+      <a
+        href={`mailto:${member.email}`}
+        className="mt-2 inline-flex min-h-11 max-w-full items-center break-all rounded-lg text-sm font-medium text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:decoration-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-700"
+      >
+        {member.email}
+      </a>
+    ) : null;
+  }
+
   return (
     <li>
       <button
@@ -55,7 +66,17 @@ export default function MemberCard({ member }: { member: TeamMember }) {
         className="group block w-full cursor-pointer rounded-2xl text-left outline-offset-8 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700"
       >
         {portrait()}
-        <span className="mt-5 block text-lg font-semibold text-slate-950">{member.name}</span>
+      </button>
+      {emailLink()}
+      <button
+        type="button"
+        aria-label={`Read full biography of ${member.name}`}
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        onClick={() => setOpen(true)}
+        className="group mt-3 block w-full cursor-pointer rounded-xl text-left outline-offset-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700"
+      >
+        <span className="block text-lg font-semibold text-slate-950">{member.name}</span>
         <span className="block text-sm font-medium text-emerald-700">{member.role}</span>
         {member.contributions.map((item) => (
           <span key={item} className="mt-3 block text-[0.95rem] leading-6 text-slate-600">{item}</span>
@@ -96,7 +117,10 @@ export default function MemberCard({ member }: { member: TeamMember }) {
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-2xl hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700">×</button>
         </div>
         <div className="grid items-start gap-8 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)]">
-          <div className="mx-auto w-full max-w-72">{portrait(true)}</div>
+          <div className="mx-auto w-full max-w-72">
+            {portrait(true)}
+            {emailLink()}
+          </div>
           <div className="space-y-5 text-base leading-7 text-slate-600">
             {(member.biography ?? member.contributions).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>

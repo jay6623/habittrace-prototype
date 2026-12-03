@@ -82,6 +82,8 @@ export interface TeamMember {
   role: string;
   contributions: string[];
   biography?: string[];
+  /** Contact email approved by the member for public display. */
+  email?: string;
   /** `null` until an approved photograph is added to public/marketing/. */
   photo: MarketingImage | null;
   /** Only links the member has approved for publication. */
@@ -515,6 +517,7 @@ export const team: {
   members: [
     {
       name: "Dongjoo Lee",
+      email: "jaylee6623@gmail.com",
       role: "Full-Stack & AI Developer",
       contributions: [
         "Developed AI prediction models, backend APIs, and advanced planning features for HabitTrace.",
