@@ -56,7 +56,7 @@ export interface ArchitectureNode {
 }
 
 export interface MarketingImage {
-  /** Path under /marketing/, e.g. "/marketing/today-desktop.png". */
+  /** Public asset path, e.g. "/marketing/today-desktop.png". */
   src: string;
   width: number;
   height: number;
@@ -415,7 +415,7 @@ export const architecture: {
 };
 
 // ── Screenshots ────────────────────────────────────────────────────────
-// Add approved captures to public/marketing/ and fill in `image`.
+// Add approved captures to public/ and fill in `image`.
 // Capture from a demo account; never publish real user data.
 
 export const screenshots: Screenshot[] = [
@@ -425,7 +425,11 @@ export const screenshots: Screenshot[] = [
     description:
       "The desktop Today view with the next plan, Quick Add and outcome logging.",
     shape: "desktop",
-    image: null,
+    image: {
+      src: "/today_page_screenshot.png",
+      width: 2876,
+      height: 1618,
+    },
   },
   {
     id: "insights",
@@ -433,7 +437,11 @@ export const screenshots: Screenshot[] = [
     description:
       "The Insights view showing completion trends and failure patterns.",
     shape: "desktop",
-    image: null,
+    image: {
+      src: "/Insight_page_screenshot.png",
+      width: 2880,
+      height: 1626,
+    },
   },
   {
     id: "coach",
@@ -455,7 +463,11 @@ export const screenshots: Screenshot[] = [
     title: "Mobile Today",
     description: "The phone Today screen with the active plan.",
     shape: "mobile",
-    image: null,
+    image: {
+      src: "/mobile_screeshot.png",
+      width: 998,
+      height: 1450,
+    },
   },
   {
     id: "mobile-outcome",
