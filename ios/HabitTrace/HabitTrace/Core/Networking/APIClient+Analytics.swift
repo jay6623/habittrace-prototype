@@ -111,7 +111,105 @@ nonisolated struct DurationRecommendation: Decodable, Equatable, Sendable {
     }
 }
 
+/// One plan as `GET /analytics/personalized-outlook` scores it
+/// (`OutlookTask`).
+nonisolated struct OutlookTaskScore: Codable, Equatable, Sendable {
+    var id: String
+    var title: String
+    var successProbability: Double
+    var predictedFailureReason: String?
+
+    init(id: String, title: String, successProbability: Double, predictedFailureReason: String? = nil) {
+        self.id = id
+        self.title = title
+        self.successProbability = successProbability
+        self.predictedFailureReason = predictedFailureReason
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = (try? container.decodeIfPresent(String.self, forKey: .title)) ?? ""
+        successProbability = (try? container.decodeIfPresent(Double.self, forKey: .successProbability)) ?? 0
+        predictedFailureReason = try? container.decodeIfPresent(String.self, forKey: .predictedFailureReason)
+    }
+
+    var successPercent: Int { AIPredictResponse.percent(successProbability) }
+}
+
+/// `GET /analytics/personalized-outlook`: the backend's read-only AI V2
+/// pass over one day's pending plans. It scores every plan at its planned
+/// time with the AI V2 model plus the user's personalization profile and
+/// returns the strongest and weakest, without writing anything. `available`
+/// is false with `reason` "no_pending_plans" or "model_unavailable".
+/// The free-form parts decode leniently, like the other AI V2 shapes.
+nonisolated struct PersonalizedOutlookResponse: Codable, Equatable, Sendable {
+    var available: Bool
+    var reason: String?
+    var date: String?
+    var taskCount: Int
+    var predictedSuccessProbability: Double?
+    var highestPotential: OutlookTaskScore?
+    var needsAttention: OutlookTaskScore?
+    var recommendation: AIRecommendedAction?
+    var personalization: AIPersonalization
+
+    init(
+        available: Bool,
+        reason: String? = nil,
+        date: String? = nil,
+        taskCount: Int = 0,
+        predictedSuccessProbability: Double? = nil,
+        highestPotential: OutlookTaskScore? = nil,
+        needsAttention: OutlookTaskScore? = nil,
+        recommendation: AIRecommendedAction? = nil,
+        personalization: AIPersonalization = AIPersonalization(applied: false, sampleCount: 0)
+    ) {
+        self.available = available
+        self.reason = reason
+        self.date = date
+        self.taskCount = taskCount
+        self.predictedSuccessProbability = predictedSuccessProbability
+        self.highestPotential = highestPotential
+        self.needsAttention = needsAttention
+        self.recommendation = recommendation
+        self.personalization = personalization
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? container.decodeIfPresent(Bool.self, forKey: .available)) ?? false
+        reason = try? container.decodeIfPresent(String.self, forKey: .reason)
+        date = try? container.decodeIfPresent(String.self, forKey: .date)
+        taskCount = (try? container.decodeIfPresent(Int.self, forKey: .taskCount)) ?? 0
+        predictedSuccessProbability = try? container.decodeIfPresent(Double.self, forKey: .predictedSuccessProbability)
+        highestPotential = try? container.decodeIfPresent(OutlookTaskScore.self, forKey: .highestPotential)
+        needsAttention = try? container.decodeIfPresent(OutlookTaskScore.self, forKey: .needsAttention)
+        recommendation = try? container.decodeIfPresent(AIRecommendedAction.self, forKey: .recommendation)
+        personalization = (try? container.decodeIfPresent(AIPersonalization.self, forKey: .personalization))
+            ?? AIPersonalization(applied: false, sampleCount: 0)
+    }
+}
+
 extension APIClient {
+    /// `GET /analytics/personalized-outlook?date=&timezone_name=`. Read-only.
+    func fetchPersonalizedOutlook(
+        accessToken: String,
+        date: String,
+        timezoneName: String = TimeZone.current.identifier
+    ) async throws -> PersonalizedOutlookResponse {
+        let request = try makeRequest(
+            .get,
+            path: "analytics/personalized-outlook",
+            query: [
+                URLQueryItem(name: "date", value: date),
+                URLQueryItem(name: "timezone_name", value: timezoneName),
+            ],
+            accessToken: accessToken
+        )
+        return try await send(request)
+    }
+
     func fetchDurationRecommendation(
         accessToken: String,
         title: String,

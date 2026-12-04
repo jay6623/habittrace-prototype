@@ -41,6 +41,25 @@ enum PlanIntentAuth {
             throw PlanIntentError.signedOut
         }
     }
+
+    /// The stable Supabase user id of the signed-in user, or nil when there
+    /// is no session. Used to scope on-device data such as smart routines.
+    static func currentUserID() async -> String? {
+        guard let session = try? await SupabaseProvider.client.auth.session else {
+            return nil
+        }
+        return session.user.id.uuidString
+    }
+
+    /// The signed-in user's planning preferences (daily availability and
+    /// default length) from Supabase user metadata, as Settings saves them.
+    /// Falls back to the PWA defaults when signed out or unreadable.
+    static func planningPreferences() async -> PlanningPreferences {
+        guard let session = try? await SupabaseProvider.client.auth.session else {
+            return .default
+        }
+        return PlanningPreferences(metadata: session.user.userMetadata)
+    }
 }
 
 /// Pure helpers shared by the intents and their tests.

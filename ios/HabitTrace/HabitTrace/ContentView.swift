@@ -16,12 +16,19 @@ struct ContentView: View {
                 AuthFlowView()
             }
         }
-        // The shared service outlives sign-in and sign-out. Clear it whenever
-        // the account changes so one user's data never appears under another.
+        // The shared services outlive sign-in and sign-out. Clear them
+        // whenever the account changes so one user's data never appears
+        // under another: tasks are reloaded from the server, and on-device
+        // smart routines are switched to the new user's own storage.
         .onChange(of: authManager.currentUserID) { previous, current in
             if previous != current {
                 taskService.reset()
+                SmartRoutineStore.shared.switchUser(current)
             }
+        }
+        .task {
+            // Also on launch with an existing session, which fires no change.
+            SmartRoutineStore.shared.switchUser(authManager.currentUserID)
         }
         // OAuth and password-recovery links return through the app's URL
         // scheme; Supabase exchanges them for a session here.

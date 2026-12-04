@@ -145,7 +145,7 @@ final class CoachViewModel: ObservableObject {
                     proposal = received
                 case .chart(let received):
                     if chart == nil { chart = received }
-                case .done:
+                case .mode, .done:
                     break
                 }
             }

@@ -158,6 +158,9 @@ nonisolated enum ChatStreamEvent: Equatable, Sendable {
     case token(String)
     case chart(CoachChartSpec)
     case proposal(CoachProposal)
+    /// `{"mode": "read_only"}`: the backend confirms the turn ran with
+    /// planning writes refused. Only sent when the request asked for it.
+    case mode(String)
     case done
 }
 
@@ -182,6 +185,9 @@ nonisolated enum ChatStreamParser {
         }
 
         var events: [ChatStreamEvent] = []
+        if let mode = object["mode"] as? String {
+            events.append(.mode(mode))
+        }
         if let token = object["token"] as? String {
             events.append(.token(token))
         }

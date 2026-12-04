@@ -306,11 +306,11 @@ final class OrderRecorder: @unchecked Sendable {
     }
 }
 
-/// The three intents stay registered as App Shortcuts; adding the
-/// natural-language one must not remove or rename the existing entries.
+/// Every intent stays registered as an App Shortcut; adding one must not
+/// remove or rename the existing entries.
 struct HabitTraceShortcutsRegistrationTests {
-    @Test func allThreeIntentsAreExposedAsAppShortcuts() {
+    @Test func allSevenIntentsAreExposedAsAppShortcuts() {
         let shortcuts = HabitTraceShortcuts.appShortcuts
-        #expect(shortcuts.count == 3)
+        #expect(shortcuts.count == 7)
     }
 }

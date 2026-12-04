@@ -2,13 +2,19 @@ import Foundation
 
 extension APIClient {
     /// `POST /chat`: streams coach events until `[DONE]`. Each `data:` line
-    /// may carry a token, the conversation id, a chart, or a proposal.
+    /// may carry a token, the conversation id, a chart, a proposal, or a
+    /// mode acknowledgement.
+    ///
+    /// `readOnly` asks the backend to refuse every planning write for this
+    /// turn (`ChatRequest.read_only`). It is sent only when true so the
+    /// Coach tab's requests are unchanged.
     func streamChat(
         accessToken: String,
         message: String,
         history: [ChatHistoryMessage],
         conversationID: String?,
-        timezoneName: String = TimeZone.current.identifier
+        timezoneName: String = TimeZone.current.identifier,
+        readOnly: Bool = false
     ) -> AsyncThrowingStream<ChatStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -17,7 +23,8 @@ extension APIClient {
                         message: message,
                         history: history,
                         conversationId: conversationID,
-                        timezoneName: timezoneName
+                        timezoneName: timezoneName,
+                        readOnly: readOnly ? true : nil
                     )
                     var request = try makeRequest(.post, path: "chat", body: body, accessToken: accessToken)
                     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
@@ -99,11 +106,21 @@ extension APIClient {
         return try await send(request)
     }
 
+    /// `GET /health`. Unauthenticated on the server; the token is harmless.
+    /// Used by voice intents to confirm the backend honours read-only turns
+    /// before a question is sent.
+    func fetchHealth(accessToken: String) async throws -> HealthResponse {
+        let request = try makeRequest(.get, path: "health", accessToken: accessToken)
+        return try await send(request)
+    }
+
     private struct ChatRequestBody: Encodable {
         let message: String
         let history: [ChatHistoryMessage]
         let conversationId: String?
         let timezoneName: String
+        /// Omitted from the JSON when nil.
+        let readOnly: Bool?
     }
 
     private struct ProposalConfirmBody: Encodable {

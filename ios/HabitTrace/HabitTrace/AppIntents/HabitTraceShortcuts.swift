@@ -39,5 +39,45 @@ nonisolated struct HabitTraceShortcuts: AppShortcutsProvider {
             shortTitle: "Plan with HabitTrace",
             systemImageName: "mic.badge.plus"
         )
+        AppShortcut(
+            intent: WhatToWorkOnIntent(),
+            phrases: [
+                "What should I work on in \(.applicationName)",
+                "Ask \(.applicationName) what to work on",
+                "What's next in \(.applicationName)",
+            ],
+            shortTitle: "What to Work On",
+            systemImageName: "lightbulb"
+        )
+        AppShortcut(
+            intent: LogOutcomeIntent(),
+            phrases: [
+                "Log an outcome in \(.applicationName)",
+                "Record my progress in \(.applicationName)",
+                "Tell \(.applicationName) what I completed",
+                "Log my progress in \(.applicationName)",
+            ],
+            shortTitle: "Log an Outcome",
+            systemImageName: "checkmark.circle"
+        )
+        AppShortcut(
+            intent: CheckSmartRoutineIntent(),
+            phrases: [
+                "Check my routine in \(.applicationName)",
+                "Check smart routine in \(.applicationName)",
+            ],
+            shortTitle: "Check Smart Routine",
+            systemImageName: "figure.walk"
+        )
+        AppShortcut(
+            intent: AskHabitTraceIntent(),
+            phrases: [
+                "Ask \(.applicationName)",
+                "Ask \(.applicationName) a question",
+                "Ask my \(.applicationName) coach",
+            ],
+            shortTitle: "Ask HabitTrace",
+            systemImageName: "bubble.left.and.text.bubble"
+        )
     }
 }

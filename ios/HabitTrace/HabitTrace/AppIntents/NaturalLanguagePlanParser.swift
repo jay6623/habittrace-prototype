@@ -280,7 +280,8 @@ nonisolated enum NaturalLanguagePlanParser {
         return words[token]
     }
 
-    private static func extractDuration(from text: inout String) -> Int? {
+    /// Internal so the outcome parser can read "for 45 minutes" the same way.
+    static func extractDuration(from text: inout String) -> Int? {
         let lead = #"\b(?:for\s+|lasting\s+|taking\s+|of\s+)?"#
         if extract(lead + #"(?:an?\s+)?hour\s+and\s+a\s+half\b"#, from: &text) != nil {
             return 90
@@ -308,7 +309,7 @@ nonisolated enum NaturalLanguagePlanParser {
 
     // MARK: - Time
 
-    private struct Daypart {
+    struct Daypart {
         enum Kind { case morning, afternoon, evening }
         let kind: Kind
         let phrase: String
@@ -316,7 +317,7 @@ nonisolated enum NaturalLanguagePlanParser {
         let impliesToday: Bool
     }
 
-    private static func detectDayparts(in text: String) -> [Daypart] {
+    static func detectDayparts(in text: String) -> [Daypart] {
         let definitions: [(Daypart.Kind, String)] = [
             (.morning, #"\b(?:in\s+the\s+|this\s+|tomorrow\s+)?morning\b"#),
             (.afternoon, #"\b(?:in\s+the\s+|this\s+|tomorrow\s+)?afternoon\b"#),
@@ -339,7 +340,8 @@ nonisolated enum NaturalLanguagePlanParser {
 
     private static let timeLead = #"\b(?:at\s+|around\s+|by\s+|from\s+|@\s*)?"#
 
-    private static func extractTime(from text: inout String, dayparts: [Daypart]) -> (minutes: Int?, ambiguous: String?) {
+    /// Internal so the outcome parser can read clock values the same way.
+    static func extractTime(from text: inout String, dayparts: [Daypart]) -> (minutes: Int?, ambiguous: String?) {
         if extract(timeLead + #"(?:noon|midday)\b"#, from: &text) != nil {
             return (12 * 60, nil)
         }
@@ -481,7 +483,7 @@ nonisolated enum NaturalLanguagePlanParser {
     /// Removes the first match of `pattern` from `text` and returns its
     /// capture groups (nil when a group did not participate).
     @discardableResult
-    private static func extract(_ pattern: String, from text: inout String) -> [String?]? {
+    static func extract(_ pattern: String, from text: inout String) -> [String?]? {
         let regex = try! Regex(pattern).ignoresCase()
         guard let match = text.firstMatch(of: regex) else { return nil }
         var captures: [String?] = []
@@ -492,7 +494,7 @@ nonisolated enum NaturalLanguagePlanParser {
         return captures
     }
 
-    private static func replace(_ pattern: String, in text: String, with replacement: String) -> String {
+    static func replace(_ pattern: String, in text: String, with replacement: String) -> String {
         let regex = try! Regex(pattern).ignoresCase()
         return text.replacing(regex, with: replacement)
     }

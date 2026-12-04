@@ -41,6 +41,7 @@ struct SettingsScreen: View {
 
                     profileCard
                     calendarsCard
+                    routinesCard
                     recordsCard
                     securityCard
 
@@ -223,6 +224,24 @@ struct SettingsScreen: View {
                 GoogleCalendarView()
             } label: {
                 Text("Manage connections")
+            }
+            .buttonStyle(.htSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .htPanel()
+    }
+
+    private var routinesCard: some View {
+        VStack(alignment: .leading, spacing: HTSpacing.md) {
+            Text("Smart routines")
+                .htSectionTitle()
+            Text("Weekly routines with a suggestion at your usual departure time, such as a Starbucks stop before Friday pickleball. Stored on this iPhone only.")
+                .font(.htBody)
+                .foregroundStyle(HTColor.textMuted)
+            NavigationLink {
+                SmartRoutinesView()
+            } label: {
+                Text("Manage routines")
             }
             .buttonStyle(.htSecondary)
         }
