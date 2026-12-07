@@ -201,6 +201,27 @@ final class PlanIntentService {
         }
     }
 
+    /// Plans by stable id, on any date, in the order asked for. One
+    /// unfiltered read that the server scopes to the signed-in user, so an
+    /// id from another account or a deleted plan is simply absent. The
+    /// shared task array is left untouched.
+    func plans(withIDs identifiers: [String]) async throws -> [HabitTraceTask] {
+        let wanted = Set(identifiers)
+        guard !wanted.isEmpty else { return [] }
+        let token = try await tokenProvider()
+        do {
+            let all = try await taskService.apiClient.fetchTasks(accessToken: token)
+            let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            var seen: Set<String> = []
+            return identifiers.compactMap { id in
+                guard seen.insert(id).inserted else { return nil }
+                return byID[id]
+            }
+        } catch {
+            throw PlanIntentError.backend(ErrorPresentation.message(for: error))
+        }
+    }
+
     /// Creates a plan the way Quick Add does (importance, energy, and focus
     /// at 3; `total_tasks_today` from the day's count). Returns `.duplicate`
     /// instead of creating when the same plan already exists, which also

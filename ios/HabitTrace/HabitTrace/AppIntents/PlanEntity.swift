@@ -54,17 +54,19 @@ struct PlanEntity: AppEntity {
     }
 }
 
-/// Looks plans up by id and suggests today's plans in the Shortcuts editor.
+/// Looks plans up by stable id on any date (a saved shortcut or a plan
+/// chosen yesterday still resolves) and suggests today's plans in the
+/// Shortcuts editor. Ids that no longer exist, or belong to another
+/// account, are left out rather than failing the whole lookup.
 struct PlanEntityQuery: EntityQuery {
     @Dependency
     private var taskService: TaskService
 
     func entities(for identifiers: [String]) async throws -> [PlanEntity] {
-        let wanted = Set(identifiers)
         let service = PlanIntentService(taskService: taskService)
-        let tasks = try await service.todaysPlans()
+        let tasks = try await service.plans(withIDs: identifiers)
         return await MainActor.run {
-            tasks.filter { wanted.contains($0.id) }.map(PlanEntity.init(task:))
+            tasks.map(PlanEntity.init(task:))
         }
     }
 

@@ -84,3 +84,82 @@ enum NaturalLanguagePlanFlow {
         return NaturalLanguagePlanOutcome(request: request, result: result)
     }
 }
+
+/// The "Add a Plan" run: structured Shortcuts parameters merged with
+/// whatever the sentence said, questions only for what is missing, a
+/// read-back whenever anything was interpreted or defaulted, and nothing
+/// saved before the confirmation returns. Kept apart from the intent so
+/// the confirmation and cancellation rules are testable without Siri.
+@MainActor
+enum StructuredPlanFlow {
+    struct Input: Equatable {
+        var utterance: String
+        var explicitStart: Date?
+        var explicitDuration: Int?
+        var explicitCategory: TaskCategory?
+
+        init(utterance: String, explicitStart: Date? = nil, explicitDuration: Int? = nil, explicitCategory: TaskCategory? = nil) {
+            self.utterance = utterance
+            self.explicitStart = explicitStart
+            self.explicitDuration = explicitDuration
+            self.explicitCategory = explicitCategory
+        }
+    }
+
+    static func run(
+        input: Input,
+        now: Date,
+        calendar: Calendar = .current,
+        defaultDuration: Int = PlanningPreferences.default.defaultDuration,
+        conversation: PlanConversation,
+        service: PlanIntentService
+    ) async throws -> NaturalLanguagePlanOutcome {
+        var request = PlanRequestResolver.resolve(
+            utterance: input.utterance,
+            explicitStart: input.explicitStart,
+            explicitDuration: input.explicitDuration,
+            explicitCategory: input.explicitCategory,
+            defaultDuration: defaultDuration,
+            now: now,
+            calendar: calendar
+        )
+
+        // Every question is asked inline so the fields already read from
+        // the sentence survive. Nothing is written until all are answered.
+        if request.needsTitle {
+            let answer = try await conversation.askTitle(request.titlePrompt)
+            request.apply(title: answer)
+            guard !request.needsTitle else { throw PlanIntentError.emptyTitle }
+        }
+
+        if request.needsStartTime {
+            guard let answer = try await conversation.askStartTime(request.startTimePrompt) else {
+                throw PlanIntentError.missingStartTime
+            }
+            request.apply(startDate: answer, now: now, calendar: calendar)
+        }
+
+        if !request.durationIsValid {
+            guard let answer = try await conversation.askDuration(request.durationPrompt) else {
+                throw PlanIntentError.invalidDuration
+            }
+            request.apply(durationMinutes: answer)
+            guard request.durationIsValid else { throw PlanIntentError.invalidDuration }
+        }
+
+        if request.needsConfirmation {
+            // A cancel throws here and nothing is saved.
+            try await conversation.confirm(request.confirmationText(now: now, calendar: calendar))
+        }
+
+        guard let start = request.start(calendar: calendar) else { throw PlanIntentError.missingStartTime }
+
+        let result = try await service.addPlan(
+            title: request.title,
+            start: start,
+            durationMinutes: request.durationMinutes,
+            category: request.category
+        )
+        return NaturalLanguagePlanOutcome(request: request, result: result)
+    }
+}

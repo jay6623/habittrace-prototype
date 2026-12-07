@@ -333,11 +333,14 @@ struct PlanRequestResolverTests {
         #expect(request.needsTitle == false)
     }
 
-    @Test func plainTitleWithStructuredTimeStillGetsDefaultDurationWithoutConfirmation() {
+    // A defaulted length changes what is saved, so it is read back even when
+    // the title and time were supplied as structured parameters.
+    @Test func plainTitleWithStructuredTimeGetsDefaultDurationAndIsConfirmed() {
         let request = resolve("Write report", start: date(11, 10, 14, 0))
         #expect(request.durationMinutes == 30)
         #expect(request.durationSource == .defaulted)
-        #expect(request.needsConfirmation == false)
+        #expect(request.needsConfirmation)
+        #expect(request.confirmationText(now: now, calendar: calendar).hasSuffix("30 min is your default length."))
     }
 
     @Test func answeredTimeKeepsTheSpokenDay() {

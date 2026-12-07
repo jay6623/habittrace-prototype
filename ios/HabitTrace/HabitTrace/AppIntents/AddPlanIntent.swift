@@ -74,55 +74,36 @@ struct AddPlanIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some ReturnsValue<PlanEntity> & ProvidesDialog {
-        let now = Date()
-        var request = PlanRequestResolver.resolve(
-            utterance: planTitle,
-            explicitStart: startTime,
-            explicitDuration: durationMinutes,
-            explicitCategory: category?.taskCategory,
-            now: now
+        let conversation = PlanConversation(
+            askTitle: { prompt in
+                try await $planTitle.requestValue(IntentDialog("\(prompt)"))
+            },
+            askStartTime: { prompt in
+                try await $startTime.requestValue(IntentDialog("\(prompt)"))
+            },
+            askDuration: { prompt in
+                try await $durationMinutes.requestValue(IntentDialog("\(prompt)"))
+            },
+            confirm: { summary in
+                // A cancel throws here and nothing is saved.
+                try await requestConfirmation(actionName: .add, dialog: IntentDialog("\(summary)"))
+            }
         )
-
-        // Every question is asked inline so the fields already read from
-        // the sentence survive. Nothing is written until all are answered.
-        if request.needsTitle {
-            let answer = try await $planTitle.requestValue(IntentDialog("\(request.titlePrompt)"))
-            request.apply(title: answer)
-            guard !request.needsTitle else { throw PlanIntentError.emptyTitle }
-        }
-
-        if request.needsStartTime {
-            let answer: Date? = try await $startTime.requestValue(IntentDialog("\(request.startTimePrompt)"))
-            guard let answer else { throw PlanIntentError.missingStartTime }
-            request.apply(startDate: answer, now: now)
-        }
-
-        if !request.durationIsValid {
-            let answer: Int? = try await $durationMinutes.requestValue(IntentDialog("\(request.durationPrompt)"))
-            guard let answer else { throw PlanIntentError.invalidDuration }
-            request.apply(durationMinutes: answer)
-            guard request.durationIsValid else { throw PlanIntentError.invalidDuration }
-        }
-
-        if request.needsConfirmation {
-            // A cancel throws here and nothing is saved.
-            try await requestConfirmation(
-                actionName: .add,
-                dialog: IntentDialog("\(request.confirmationText(now: now))")
-            )
-        }
-
-        guard let start = request.start() else { throw PlanIntentError.missingStartTime }
 
         let service = PlanIntentService(taskService: taskService)
-        let result = try await service.addPlan(
-            title: request.title,
-            start: start,
-            durationMinutes: request.durationMinutes,
-            category: request.category
+        let outcome = try await StructuredPlanFlow.run(
+            input: StructuredPlanFlow.Input(
+                utterance: planTitle,
+                explicitStart: startTime,
+                explicitDuration: durationMinutes,
+                explicitCategory: category?.taskCategory
+            ),
+            now: Date(),
+            conversation: conversation,
+            service: service
         )
 
-        switch result {
+        switch outcome.result {
         case .created(let task):
             return .result(
                 value: PlanEntity(task: task),

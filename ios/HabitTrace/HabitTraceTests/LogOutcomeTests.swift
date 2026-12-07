@@ -447,6 +447,14 @@ struct LogOutcomeFlowTests {
 
     private var todayKey: String { TaskTimeFormatting.isoDate(from: now) }
 
+    /// The clock text the app would speak for a local time, in whatever
+    /// 12- or 24-hour style the test device uses, with plain spaces.
+    private func clock(_ hour: Int, _ minute: Int = 0) -> String {
+        TaskTimeFormatting.displayTime(calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now)!)
+            .replacingOccurrences(of: "\u{202F}", with: " ")
+            .replacingOccurrences(of: "\u{00A0}", with: " ")
+    }
+
     private var defaultTasks: [[String: Any]] {
         [
             OutcomeStubs.taskJSON(id: presentationID, title: "Capstone presentation", date: todayKey, category: "Work"),
@@ -528,7 +536,7 @@ struct LogOutcomeFlowTests {
         let result = try await run("I finished my Capstone presentation", script: script, service: makeService(taskService))
 
         #expect(script.prompts.isEmpty)
-        #expect(script.confirmation == "I found “Capstone presentation” planned today at 9:00 AM. Mark it completed?")
+        #expect(script.confirmation == "I found “Capstone presentation” planned today at \(clock(9)). Mark it completed?")
         #expect(result.kind == .recorded)
         #expect(result.task.id == presentationID)
         #expect(result.spokenText == "Marked “Capstone presentation” completed.")
@@ -556,7 +564,7 @@ struct LogOutcomeFlowTests {
 
         let result = try await run("I studied algorithms for 20 minutes but didn't finish", script: script, service: makeService(makeTaskService()))
 
-        #expect(script.confirmation == "I found “Study algorithms” planned today at 5:00 PM. Mark it not completed with 20 min of work?")
+        #expect(script.confirmation == "I found “Study algorithms” planned today at \(clock(17)). Mark it not completed with 20 min of work?")
         #expect(result.kind == .recorded)
         let body = try #require(writes.first?.body)
         #expect(body["task_id"] as? String == algorithmsID)
@@ -576,7 +584,7 @@ struct LogOutcomeFlowTests {
 
         _ = try await run("I did 50 percent of my capstone presentation in 30 minutes", script: script, service: makeService(makeTaskService()))
 
-        #expect(script.confirmation == "I found “Capstone presentation” planned today at 9:00 AM. Mark it 50 percent done with 30 min of work?")
+        #expect(script.confirmation == "I found “Capstone presentation” planned today at \(clock(9)). Mark it 50 percent done with 30 min of work?")
         let body = try #require(writes.first?.body)
         #expect(body["outcome_status"] as? String == "partial")
         #expect(body["completion_ratio"] as? Double == 0.5)
@@ -681,7 +689,7 @@ struct LogOutcomeFlowTests {
         let result = try await run("I worked out for 30 minutes", script: script, service: makeService(makeTaskService()))
 
         #expect(script.prompts == ["What time did you start “Worked out”?"])
-        #expect(script.confirmation == "I couldn't find a plan called “Worked out”. Add it today at 7:00 PM for 30 min under Fitness & Health and mark it completed? I guessed the category.")
+        #expect(script.confirmation == "I couldn't find a plan called “Worked out”. Add it today at \(clock(19)) for 30 min under Fitness & Health and mark it completed? I guessed the category.")
         #expect(result.kind == .createdAndRecorded)
         #expect(result.spokenText == "Added “Worked out” and marked it completed. 30 min recorded.")
 
@@ -807,7 +815,7 @@ struct LogOutcomeFlowTests {
 
         _ = try await run("I finished my reading yesterday from 3 to 4 PM", script: script, service: makeService(makeTaskService()))
 
-        #expect(script.confirmation == "I found “Reading” planned yesterday at 9:00 AM. Mark it completed, from 3:00 PM to 4:00 PM? That was yesterday.")
+        #expect(script.confirmation == "I found “Reading” planned yesterday at \(clock(9)). Mark it completed, from \(clock(15)) to \(clock(16))? That was yesterday.")
         let body = try #require(writes.first?.body)
         let formatter = ISO8601DateFormatter()
         #expect(body["actual_start_time"] as? String == formatter.string(from: calendar.date(bySettingHour: 15, minute: 0, second: 0, of: yesterday)!))
@@ -839,7 +847,7 @@ struct LogOutcomeFlowTests {
         _ = try await run("my capstone presentation", script: script, service: makeService(makeTaskService()))
 
         #expect(script.prompts == ["Did you finish “Capstone presentation”?"])
-        #expect(script.confirmation == "I found “Capstone presentation” planned today at 9:00 AM. Mark it not started?")
+        #expect(script.confirmation == "I found “Capstone presentation” planned today at \(clock(9)). Mark it not started?")
         #expect(writes.first?.body?["outcome_status"] as? String == "not_started")
         StubURLProtocol.reset()
     }

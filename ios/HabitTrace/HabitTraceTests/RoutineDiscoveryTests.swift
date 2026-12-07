@@ -56,8 +56,10 @@ struct RoutineDiscoveryEngineTests {
         #expect(routine.evidence.completedCount == 3)
         #expect(routine.evidence.weeksObserved == 3)
         #expect(routine.evidence.weeksConsidered == 4)
-        #expect(routine.evidence.summary == "Observed on 3 of the last 4 Fridays around 10:00 AM. 3 recorded as completed.".replacingOccurrences(of: " AM", with: "\u{202F}AM")
-            || routine.evidence.summary == "Observed on 3 of the last 4 Fridays around 10:00 AM. 3 recorded as completed.")
+        // The time renders in the device's 12- or 24-hour style; compare with
+        // the same formatter the engine uses.
+        let tenAM = RoutineEvaluator.timeText(denver.date(from: DateComponents(year: 2026, month: 12, day: 4, hour: 10))!, calendar: denver)
+        #expect(routine.evidence.summary == "Observed on 3 of the last 4 Fridays around \(tenAM). 3 recorded as completed.")
         #expect(routine.evidence.observations.map(\.taskID) == ["t1", "t2", "t3"])
         #expect(routine.evidence.observations.map(\.dateKey) == [fridays[0], fridays[1], fridays[3]])
     }

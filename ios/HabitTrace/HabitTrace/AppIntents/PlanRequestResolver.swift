@@ -49,11 +49,15 @@ nonisolated struct PlanRequest: Equatable, Sendable {
     }
 
     /// Confirmation is required whenever any field was interpreted rather
-    /// than supplied. Fully structured Shortcuts runs skip it so automations
-    /// keep working without a prompt.
+    /// than supplied, and whenever the plan's length was defaulted, because
+    /// a default changes what gets saved without the user having said it.
+    /// Only a run that supplied the title, start, and length itself (a fully
+    /// configured Shortcuts action) skips the prompt, so automations keep
+    /// working; a defaulted category (Other) is harmless and matches Quick Add.
     var needsConfirmation: Bool {
-        [titleSource, daySource, durationSource, categorySource].contains { $0 == .parsed || $0 == .inferred }
+        let interpreted = [titleSource, daySource, durationSource, categorySource].contains { $0 == .parsed || $0 == .inferred }
             || startSource == .parsed
+        return interpreted || durationSource == .defaulted
     }
 
     /// Planned start on the planned day, once a time is known.

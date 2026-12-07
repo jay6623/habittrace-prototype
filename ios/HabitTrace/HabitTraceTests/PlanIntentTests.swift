@@ -102,6 +102,46 @@ struct PlanIntentServiceTests {
         StubURLProtocol.reset()
     }
 
+    // Entity resolution: stable ids across yesterday, today, and tomorrow
+    // (and any other date) with one user-scoped read.
+    @Test func plansWithIDsResolveAcrossDatesInRequestOrder() async throws {
+        var yesterday = taskJSON(id: "y", title: "Yesterday", time: "9:00 AM", status: "success")
+        yesterday["planned_date"] = "2026-11-09"
+        var tomorrow = taskJSON(id: "t", title: "Tomorrow", time: "9:00 AM")
+        tomorrow["planned_date"] = "2026-11-11"
+        let body = StubURLProtocol.encode([yesterday, taskJSON(id: "d", title: "Today", time: "1:00 PM"), tomorrow])
+        StubURLProtocol.install { _ in .json(200, body) }
+
+        let plans = try await makeService().plans(withIDs: ["t", "deleted-or-foreign", "y", "t"])
+
+        #expect(plans.map(\.id) == ["t", "y"])
+        #expect(StubURLProtocol.recordedRequests.count == 1)
+        let request = try #require(StubURLProtocol.recordedRequests.first)
+        #expect(request.method == "GET" && request.path == "/tasks")
+        #expect(request.queryParameters["date"] == nil)
+        StubURLProtocol.reset()
+    }
+
+    @Test func plansWithIDsMakeNoRequestForNoIDsOrWithoutASession() async throws {
+        StubURLProtocol.install { _ in .detail(500, "must not be called") }
+
+        #expect(try await makeService().plans(withIDs: []).isEmpty)
+        await #expect(throws: PlanIntentError.signedOut) {
+            try await makeService(token: nil).plans(withIDs: ["a"])
+        }
+        #expect(StubURLProtocol.recordedRequests.isEmpty)
+        StubURLProtocol.reset()
+    }
+
+    @Test func plansWithIDsSurfaceBackendFailures() async {
+        StubURLProtocol.install { _ in .detail(503, "maintenance") }
+
+        await #expect(throws: PlanIntentError.backend("maintenance")) {
+            try await makeService().plans(withIDs: ["a"])
+        }
+        StubURLProtocol.reset()
+    }
+
     @Test func addPlanCreatesLikeQuickAdd() async throws {
         let existing = StubURLProtocol.encode([taskJSON(id: "x", title: "Other", time: "9:00 AM")])
         let created = StubURLProtocol.encode(taskJSON(id: "new", title: "Write report", time: "2:00 PM"))
