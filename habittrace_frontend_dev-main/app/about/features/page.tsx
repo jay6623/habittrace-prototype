@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Container,
   PageIntro,
@@ -9,13 +10,14 @@ import {
   architecture,
   comparison,
   features,
+  featureGroups,
   limitations,
 } from "@/lib/marketing/content";
 
 export const metadata: Metadata = {
   title: "Features",
   description:
-    "What HabitTrace does today: planning, outcome tracking, personal insights, an AI coach, experimental predictions, group scheduling and more.",
+    "A complete HabitTrace feature guide: planning, time previews, generated schedules, outcomes, insights, AI Coach, team projects, levels, calendar connections and account tools.",
   alternates: { canonical: "/about/features" },
 };
 
@@ -69,15 +71,35 @@ function DownArrow() {
 export default function FeaturesPage() {
   return (
     <>
-      <PageIntro kicker="Features" title="What HabitTrace does today">
-        Every capability on this page is implemented in the current
-        application. Where something is experimental or limited, it says so.
+      <PageIntro kicker="Complete feature guide" title="Everything you can do with HabitTrace">
+        Explore planning, progress, AI guidance, teamwork and account tools.
+        Each section explains what the feature does, where to find it and how
+        to try it. Experimental estimates and optional connections are labelled.
       </PageIntro>
+
+      <Container className="pb-12 sm:pb-16">
+        <nav aria-labelledby="feature-directory-title" className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+          <h2 id="feature-directory-title" className="scroll-mt-28 text-xl font-semibold text-slate-950">Find a feature</h2>
+          <p className="mt-2 leading-7 text-slate-600">Jump to any of the {features.length} feature areas below. For a first visit, start with the <Link href="/about/tutorial" className="font-semibold text-emerald-800 underline underline-offset-4">five-step tutorial</Link>.</p>
+          <div className="mt-6 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {featureGroups.map((group) => (
+              <div key={group.id}>
+                <h3 className="font-semibold text-slate-950">{group.title}</h3>
+                <ul className="mt-2 space-y-1">
+                  {features.filter((feature) => feature.group === group.id).map((feature) => (
+                    <li key={feature.id}><a href={`#${feature.id}`} className="inline-flex min-h-11 items-center rounded-lg py-1 text-sm leading-6 text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-700">{feature.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </nav>
+      </Container>
 
       {/* Feature list */}
       <section aria-label="Feature list">
         <Container className="pb-20 sm:pb-28">
-          {features.map((feature, index) => (
+          {features.map((feature) => (
             <article
               key={feature.id}
               id={feature.id}
@@ -85,11 +107,8 @@ export default function FeaturesPage() {
               className="grid scroll-mt-28 gap-x-16 gap-y-5 border-t border-slate-200 py-12 lg:grid-cols-[1fr_1.4fr] lg:py-16"
             >
               <div>
-                <p
-                  aria-hidden="true"
-                  className="text-sm font-medium tabular-nums text-slate-400"
-                >
-                  {String(index + 1).padStart(2, "0")}
+                <p className="text-sm font-semibold text-emerald-700">
+                  {featureGroups.find((group) => group.id === feature.group)?.title}
                 </p>
                 <h2
                   id={`${feature.id}-title`}
@@ -100,6 +119,10 @@ export default function FeaturesPage() {
                     <Qualifier>{feature.qualifier}</Qualifier>
                   )}
                 </h2>
+                <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+                  <h3 className="text-sm font-semibold text-slate-950">Where to find it</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{feature.location}</p>
+                </div>
               </div>
               <div>
                 <p className="text-lg leading-8 text-slate-600">
@@ -113,6 +136,11 @@ export default function FeaturesPage() {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+                  <h3 className="font-semibold text-emerald-950">Try it</h3>
+                  <p className="mt-2 leading-7 text-emerald-950">{feature.tryIt}</p>
+                </div>
+                <a href="#feature-directory-title" className="mt-5 inline-flex min-h-11 items-center rounded-lg text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-emerald-800">Back to feature directory</a>
               </div>
             </article>
           ))}

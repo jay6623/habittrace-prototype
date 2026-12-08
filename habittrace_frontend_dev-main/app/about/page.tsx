@@ -12,6 +12,7 @@ import {
 import {
   abstract,
   features,
+  featureGroups,
   hero,
   loopSteps,
   overviewScreenshotIds,
@@ -29,7 +30,6 @@ const textLink =
   "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-950 underline decoration-slate-300 decoration-2 underline-offset-4 hover:decoration-emerald-500";
 
 export default function AboutPage() {
-  const highlights = features.filter((feature) => feature.highlight);
   const overviewShots = screenshots.filter((shot) =>
     overviewScreenshotIds.includes(shot.id),
   );
@@ -136,20 +136,28 @@ export default function AboutPage() {
             <SectionHeading
               id="features-heading"
               kicker="Product"
-              title="Everything the loop needs, in one app"
+              title="Explore every part of HabitTrace"
             />
             <Link href="/about/features" className={textLink}>
               See all features <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <ul className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {highlights.map((feature) => (
-              <li key={feature.id} className="border-t border-slate-200 pt-6">
-                <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-950">
-                  {feature.title}
-                  {feature.qualifier && <Qualifier>{feature.qualifier}</Qualifier>}
-                </h3>
-                <p className="mt-2 leading-7 text-slate-600">{feature.summary}</p>
+          <ul className="mt-12 grid gap-6 lg:grid-cols-2">
+            {featureGroups.map((group) => (
+              <li key={group.id} className="rounded-3xl border border-slate-200 p-6 sm:p-8">
+                <h3 className="text-xl font-semibold text-slate-950">{group.title}</h3>
+                <p className="mt-2 leading-7 text-slate-500">{group.description}</p>
+                <ul className="mt-5 divide-y divide-slate-100">
+                  {features.filter((feature) => feature.group === group.id).map((feature) => (
+                    <li key={feature.id} className="py-4">
+                      <h4 className="flex flex-wrap items-center gap-2 font-semibold text-slate-950">
+                        <Link href={`/about/features#${feature.id}`} className="rounded-md underline decoration-slate-300 underline-offset-4 hover:decoration-emerald-500">{feature.title}</Link>
+                        {feature.qualifier && <Qualifier>{feature.qualifier}</Qualifier>}
+                      </h4>
+                      <p className="mt-2 leading-7 text-slate-600">{feature.summary}</p>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
@@ -165,7 +173,7 @@ export default function AboutPage() {
             title="One account on desktop and phone"
           >
             The desktop app is built for planning and review. The phone app is
-            built for adding, starting and finishing plans.
+            built for adding plans and recording outcomes on the go.
           </SectionHeading>
           <div className="mt-14 grid items-end gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-[1fr_1fr_15rem]">
             {overviewShots.map((shot) => (

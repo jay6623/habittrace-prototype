@@ -27,6 +27,9 @@ export interface LoopStep {
 export interface Feature {
   id: string;
   title: string;
+  group: string;
+  location: string;
+  tryIt: string;
   /** One sentence for the overview grid. */
   summary: string;
   /** Longer description for the features page. */
@@ -135,7 +138,7 @@ export const abstract = {
   heading: "A planner that learns from what actually happened",
   paragraphs: [
     "Calendars and task lists are good at recording intentions. They say very little about whether a plan was realistic, why it slipped, or what to change next time.",
-    "HabitTrace treats every plan as something to learn from. You plan a task, start it, and record the outcome, including the reason when it does not go to plan. The app turns that history into personal insights, experimental success estimates, and an AI coach that can suggest changes to your schedule.",
+    "HabitTrace treats every plan as something to learn from. You plan a task and record the outcome, including the reason when it does not go to plan. The app turns that history into personal insights, experimental success estimates, and an AI coach that can suggest changes to your schedule.",
     "The project is built by a student team as a University of Utah Computer Science Capstone, and runs as a web application that can be installed on a phone.",
   ],
 };
@@ -166,7 +169,7 @@ export const loopSteps: LoopStep[] = [
     title: "Track outcomes",
     summary: "Record what actually happened.",
     detail:
-      "Start a plan when you begin and log the result when you stop. Partial and missed plans capture a reason, so the record explains itself later.",
+      "Work on your plan and log the result when you finish or stop. Partial and missed plans capture a reason, so the record explains itself later.",
   },
   {
     title: "Understand patterns",
@@ -184,134 +187,374 @@ export const loopSteps: LoopStep[] = [
 
 // ── Features ───────────────────────────────────────────────────────────
 
+export const featureGroups = [
+  {
+    "id": "planning",
+    "title": "Plan your day",
+    "description": "Create work, explore times and organize your calendar."
+  },
+  {
+    "id": "progress",
+    "title": "Track and improve",
+    "description": "Record honest outcomes and learn from your progress."
+  },
+  {
+    "id": "ai",
+    "title": "AI guidance",
+    "description": "Review estimates, alternatives and coach proposals."
+  },
+  {
+    "id": "team",
+    "title": "Work with a team",
+    "description": "Coordinate shared tasks while keeping personal details private."
+  },
+  {
+    "id": "access",
+    "title": "Account and access",
+    "description": "Manage your profile, connections, mobile app and records."
+  }
+];
+
 export const features: Feature[] = [
   {
-    id: "planning",
-    title: "Task planning and calendar",
-    summary:
-      "Quick Add, month and week calendars, and a scheduler that suggests conflict-free times.",
-    description:
-      "Plans carry a date, start time, duration, category and importance. Add one in seconds from the Today screen, or lay out a day in the scheduler.",
-    points: [
-      "Quick Add with sensible defaults and optional details",
-      "Month and week calendar views with in-place editing",
-      "Time suggestions that avoid conflicts and respect your saved planning hours",
-      "Optional duration suggestions based on your past completions",
-    ],
-    highlight: true,
+    "id": "today",
+    "group": "planning",
+    "title": "Today at a glance",
+    "summary": "See today’s timeline, your next plan, remaining work and unlogged outcomes.",
+    "description": "Today brings your day into one view so you can decide what to do next and record what actually happened.",
+    "location": "Today · desktop sidebar or phone bottom navigation",
+    "tryIt": "Open Today, add a small plan, then return to its card when you are ready to record the outcome.",
+    "points": [
+      "Review your next plan and the day’s timeline.",
+      "Check completed and remaining plans, planned time, and items that still need an outcome.",
+      "Use Add plan on desktop or Quick Add on phone; open Outcome or Log outcome from a plan.",
+      "Review the experimental planning outlook when predictions are available, or open Ask coach."
+    ]
   },
   {
-    id: "outcomes",
-    title: "Outcome tracking",
-    summary:
-      "Start a plan, then record whether it was completed, partially done, or not completed.",
-    description:
-      "A plan is not finished when it is scheduled. HabitTrace records when you start, how it ended and, when it fell short, why.",
-    points: [
-      "Completed, partially done, not completed, or still in progress",
-      "A standard set of reasons for partial and missed plans",
-      "Actual start and end times can be added afterwards if no timer was running",
-      "A review list for past plans that still need an outcome",
+    "id": "planning",
+    "group": "planning",
+    "title": "Create, organize and edit plans",
+    "summary": "Quick Add, notes, categories, priorities and filters keep your plans manageable.",
+    "description": "A plan describes what you intend to do, when you will do it, and how much time it needs. Manage plans individually without having to generate an entire day.",
+    "location": "Today → Add plan / Quick Add · Plans → List",
+    "tryIt": "Enter a title, date, time and duration. Save the plan, then use its menu to edit, compare alternatives or delete it.",
+    "points": [
+      "Set a title, optional notes, category, date, start time, duration, importance, energy and focus.",
+      "Use duration presets or a custom length; review history-based duration suggestions when enough completed records are available.",
+      "Filter the list by status, category and priority; use the search bar to find plans by title or category.",
+      "Review overlap warnings when adding a plan and change its schedule or details later.",
+      "Open a plan’s menu for outcome recording, Find time, Compare plans & next steps, and deletion."
     ],
-    highlight: true,
+    "highlight": true
   },
   {
-    id: "insights",
-    title: "Personalized insights",
-    summary:
-      "Trends and failure patterns drawn from your own planning history.",
-    description:
-      "The Insights view turns recorded outcomes into a picture of how your plans tend to go, using only your own data.",
-    points: [
-      "Completion trends over time",
-      "The reasons your plans most often fall short",
-      "A personal outlook that updates as new outcomes are logged",
-    ],
-    highlight: true,
+    "id": "calendar",
+    "group": "planning",
+    "title": "Calendar and date-based planning",
+    "summary": "Browse your plans by date and edit them directly from the calendar.",
+    "description": "Calendar connects your day-to-day tasks to a wider view. Selecting a date opens its plans so you can review the day or add work in context.",
+    "location": "Calendar · phone: Calendar in bottom navigation",
+    "tryIt": "Select a date, open a plan and edit its details or scheduled time.",
+    "points": [
+      "Browse the desktop month grid and the phone month or week view.",
+      "Select a date to inspect its plans and scheduled time ranges.",
+      "Filter by category and priority to focus on relevant work.",
+      "Add a plan for the selected date or edit an existing plan in place."
+    ]
   },
   {
-    id: "coach",
-    title: "AI Coach",
-    summary:
-      "A conversational coach that reads your schedule and proposes changes you confirm.",
-    description:
-      "Ask the coach about your schedule or ask it to plan something. It looks up your tasks and history through a fixed set of tools rather than guessing.",
-    points: [
-      "Answers questions about your schedule and recorded patterns",
-      "Proposes new plans; nothing is added until you confirm it",
-      "Can illustrate an answer with a chart built from your data",
-      "Stays on planning and coaching topics by design",
+    "id": "time-finder",
+    "group": "planning",
+    "title": "Find a time before saving a plan",
+    "summary": "Enter a new plan’s conditions and preview recommended times without creating it first.",
+    "description": "Find a time works for both new and existing plans. New plan mode checks availability and compares possible times before you commit anything to your schedule.",
+    "location": "Plans → Find a time → New plan or Existing plan",
+    "tryIt": "Enter the title, category, duration, importance, energy and focus. Choose a date and availability window, select Find recommended times, then add the plan at your selected time.",
+    "points": [
+      "Preview a new plan even when your schedule has no saved tasks.",
+      "Use daily availability, 15-minute candidate intervals and a 15-minute buffer around existing work.",
+      "New-plan previews check saved plans, overnight work and connected Google Calendar events; a warning explains when external events cannot be checked.",
+      "Compare up to eight experimental AI-ranked choices, personalized from prior outcomes when available.",
+      "If AI ranking is unavailable, use the available times shown in time order.",
+      "Selecting a new-plan candidate does not save it. Add plan at selected time rechecks availability before creating it.",
+      "Switch to Existing plan to move a saved pending task; choosing a time there applies the move."
     ],
-    highlight: true,
+    "qualifier": "Experimental ranking"
   },
   {
-    id: "predictions",
-    title: "Success predictions",
-    qualifier: "Experimental",
-    summary:
-      "An experimental estimate of how likely a plan is to be completed.",
-    description:
-      "Each plan can show an estimated chance of completion. The estimate comes from a shared model and is adjusted using your own completed plans.",
-    points: [
-      "Adjusted by your history: category, time of day, weekday, duration and recency",
-      "Labelled as experimental wherever it appears in the app",
-      "The shared model is currently trained on synthetic data and has not been validated against real-user outcomes",
-    ],
+    "id": "daily-schedule",
+    "group": "planning",
+    "title": "Generate a day, then review it",
+    "summary": "Place several tasks into a draft schedule with breaks and existing commitments in mind.",
+    "description": "Generate day helps arrange a set of tasks together instead of placing them one at a time. You remain in control of the draft before it becomes real plans.",
+    "location": "Plans → Generate day",
+    "tryIt": "Choose a date and daily window, enter the tasks you want to place, generate the draft, adjust it and confirm when ready.",
+    "points": [
+      "Enter multiple task titles, durations, categories and planning conditions.",
+      "Respect the requested window, minimum buffers, existing tasks and connected calendar busy time.",
+      "Review suggested times and experimental completion estimates for scheduled items.",
+      "Adjust draft times and review tasks that could not fit.",
+      "Confirm the draft to add its scheduled tasks; generating a draft alone does not add them."
+    ]
   },
   {
-    id: "groups",
-    title: "Group scheduling and collaboration",
-    summary:
-      "Shared tasks, roles, announcements and a project forecast for teams.",
-    description:
-      "Groups give a team one place for shared work, and connect each shared task back to the personal plans of the people doing it.",
-    points: [
-      "Create a group or join one with an invite code",
-      "Shared tasks with assignment and status updates",
-      "Admin and member roles, announcements and replies",
-      "A project forecast with milestones and task dependencies",
-      "Turn a shared task into a plan on your own schedule",
+    "id": "outcomes",
+    "group": "progress",
+    "title": "Record and correct outcomes",
+    "summary": "Track completed, partial, unfinished and not-started work, with optional actual details.",
+    "description": "Record an outcome after you finish or stop working. You do not need to run a timer or provide exact timestamps to keep an honest record.",
+    "location": "Today → Outcome / Log outcome · Plans → Unlogged",
+    "tryIt": "Choose Completed or Not completed, add relevant details, and press Submit. For unfinished work, record progress or indicate that you did not start.",
+    "points": [
+      "Record completed work, partial progress, unfinished attempts or that you did not start.",
+      "Optionally report minutes spent, actual start/end information and interruptions; unknown details remain unreported.",
+      "Choose an optional failure reason, such as low energy, interruptions, too much scheduled or underestimated time.",
+      "Use Unlogged to review past plans missing an outcome.",
+      "Correct a recorded outcome or its details later rather than leaving an inaccurate history."
     ],
-    highlight: true,
+    "highlight": true
   },
   {
-    id: "levels",
-    title: "Levels and streaks",
-    summary: "XP, levels, streaks and achievements for following through.",
-    description:
-      "Logging outcomes earns experience points. The Levels view tracks progress, streaks and milestones over time.",
-    points: [
-      "XP and levels earned from recorded activity",
-      "Streaks, achievements and milestones",
+    "id": "insights",
+    "group": "progress",
+    "title": "Insights, category performance and workload",
+    "summary": "Understand completion trends, common obstacles and how your daily load affects results.",
+    "description": "Insights summarizes your own recorded plans and outcomes. It turns the history into patterns to review and small changes to test in future planning.",
+    "location": "Insights · phone: More → Insights",
+    "tryIt": "Choose Week, Month or 3 months. Compare your categories and workload, then test a different time or duration for your next plan.",
+    "points": [
+      "Switch between weekly, monthly and three-month reporting windows.",
+      "Review completion metrics, planned versus completed minutes, and success trends over time.",
+      "Explore performance by time of day, failure reasons and categories that need attention.",
+      "Use the category performance table to compare results across types of work.",
+      "Inspect schedule-load analysis and suggestions for days that may be too full.",
+      "Read personalized patterns, changes from earlier periods and suggested next experiments.",
+      "New accounts may show empty charts or an early signal until enough outcomes are recorded."
     ],
+    "highlight": true
   },
   {
-    id: "google-calendar",
-    title: "Google Calendar sync",
-    qualifier: "One-way",
-    summary: "Send HabitTrace tasks to Google Calendar.",
-    description:
-      "Connect a Google account to copy HabitTrace tasks into Google Calendar as events. Synchronization is one-way and optional.",
-    points: [
-      "HabitTrace tasks appear as Google Calendar events",
-      "Sync runs when you ask for it from the Integrations screen",
-      "Events are not imported from Google into HabitTrace",
-    ],
+    "id": "levels",
+    "group": "progress",
+    "title": "XP, levels, streaks and achievements",
+    "summary": "See progress through experience points, achievements and milestone tiers.",
+    "description": "Levels rewards keeping useful records and following through. Both progress and honest reporting contribute, so a missed plan is still worth recording.",
+    "location": "Levels · phone: More → Levels",
+    "tryIt": "Record an outcome, then open Levels to see recent XP, progress toward the next level and achievement requirements.",
+    "points": [
+      "Earn XP for recording outcomes, including honest not-started records.",
+      "Completed work earns additional XP based on importance and planned duration; partial work earns a proportional share.",
+      "Track your level, progress bar, recent XP and activity across the last 14 days.",
+      "Build a streak by completing at least one plan scheduled for that day.",
+      "Unlock achievements, milestone tiers and their bonus XP."
+    ]
   },
   {
-    id: "mobile",
-    title: "Installable mobile web app",
-    summary:
-      "Add HabitTrace to a phone home screen and use it like an app.",
-    description:
-      "The same account works on desktop and phone. On a phone, HabitTrace can be installed from the browser and opens full screen.",
-    points: [
-      "Installs from the browser on iOS and Android",
-      "A phone layout focused on adding, starting and finishing plans",
-      "An offline screen when there is no connection; plans need a connection to load and save",
+    "id": "predictions",
+    "group": "ai",
+    "title": "Experimental success and failure estimates",
+    "summary": "Review completion estimates and practical guidance based on plan conditions and past outcomes.",
+    "description": "Prediction features combine a shared model with your own previous results when available. They are planning aids, not guarantees or measured real-user accuracy.",
+    "location": "Plan cards · Today outlook · Find a time · plan comparison",
+    "tryIt": "Review a plan’s estimated success and guidance, then compare a shorter duration or another time before changing the plan.",
+    "points": [
+      "Estimate completion using plan-time information such as category, timing, duration, energy and focus.",
+      "Personal adjustments consider recorded outcomes, category, hour, weekday, duration and recency.",
+      "Show possible failure reasons and recommended changes when available.",
+      "Explain when personalization was applied and how many previous plans contributed.",
+      "The shared AI V2 model is trained on synthetic data; its scores have not been validated as real-user probabilities."
     ],
-    highlight: true,
+    "qualifier": "Experimental"
   },
+  {
+    "id": "plan-options",
+    "group": "ai",
+    "title": "Compare plans and continue unfinished work",
+    "summary": "Review alternatives, remaining effort and personal evidence before applying a change.",
+    "description": "Compare plans & next steps helps you revisit a plan that feels unrealistic or an attempt that was only partly completed. Alternatives remain a review step until you choose to apply one.",
+    "location": "Plans → a plan’s menu → Compare plans & next steps",
+    "tryIt": "Enter remaining minutes if needed and your expected energy/focus. Compare the options, inspect the evidence and apply the available choice you prefer.",
+    "points": [
+      "Compare the current approach with available alternatives such as splitting work or allowing more time.",
+      "Use recorded partial progress and an optional remaining-time estimate when planning the next attempt.",
+      "Review observed duration ranges, history sample counts and the basis of a suggestion.",
+      "Inspect conflicts, deadlines and unavailable choices before applying anything.",
+      "Keep split-work estimates specific to each block rather than treating them as a combined success probability.",
+      "Confirm an option to apply it; requesting a comparison alone leaves the plan unchanged."
+    ],
+    "qualifier": "Experimental"
+  },
+  {
+    "id": "coach",
+    "group": "ai",
+    "title": "AI Coach conversations and charts",
+    "summary": "Ask about your schedule, explore patterns and review planning proposals before saving.",
+    "description": "Ask coach is available throughout the dashboard. The coach retrieves schedule and outcome information through app tools to help answer questions and prepare plans.",
+    "location": "Ask coach button on dashboard screens",
+    "tryIt": "Try “What made my plans difficult this week?” or “Help me plan a study session tomorrow.” Review any proposed times and confirm before saving.",
+    "points": [
+      "Ask about tasks, recorded performance, categories and planning patterns.",
+      "Request available times, individual task proposals or a draft daily schedule.",
+      "Review charts generated from your recorded data alongside the conversation.",
+      "Keep and revisit saved conversations and proposals.",
+      "Confirm proposed tasks or schedules before they are added.",
+      "Expand the coach window on desktop and restore it when finished.",
+      "Coach availability depends on the configured AI service; manual planning remains available."
+    ],
+    "highlight": true
+  },
+  {
+    "id": "groups",
+    "group": "team",
+    "title": "Groups, shared tasks and announcements",
+    "summary": "Coordinate shared work with invitations, assignments, roles and discussion threads.",
+    "description": "Groups keeps team work together while each person retains their own account and personal schedule.",
+    "location": "Groups → New / Join · group Tasks, Members and Overview tabs",
+    "tryIt": "Create a group or join with an invite code, add a shared task and choose its assignees. Use announcements to share updates.",
+    "points": [
+      "Create a group, join with an invite code and invite teammates.",
+      "Add shared tasks with deadlines, priorities and assignees; track each assigned person’s completion.",
+      "Use owner, admin and member roles. Owners can manage admin roles; editing and management actions depend on permissions.",
+      "Owners and admins can post announcements; members can open threads and reply.",
+      "Owners and admins can delete an announcement after confirmation, including its replies.",
+      "Use membership and group management controls to leave a group or, for the owner, delete it after confirmation."
+    ],
+    "highlight": true
+  },
+  {
+    "id": "group-personal",
+    "group": "team",
+    "title": "Private planning for shared tasks",
+    "summary": "Turn your share of a group task into personal work blocks without publishing your private schedule.",
+    "description": "Assigned members can review their own predictions and find time for shared work. A shared task can span several personal blocks, each with its own schedule and outcome.",
+    "location": "Groups → an assigned task → My prediction & plan",
+    "tryIt": "Choose the amount of work for a block, search for times and add a selected block to your plans. Return to plan the rest or review an existing block.",
+    "points": [
+      "Search across 1, 7, 14 or 31 days, stopping at the shared deadline.",
+      "Compare candidate dates and blocks against personal tasks and connected calendar busy time.",
+      "Review private experimental predictions using your own history and expected conditions.",
+      "Recheck a pending block’s prediction or move that block without rewriting completed work.",
+      "Review changes when the shared deadline or estimate changes.",
+      "Choose whether to share progress status; personal inputs and prediction scores stay private.",
+      "When completed blocks cover your share, explicitly confirm whether to mark your shared assignment complete too."
+    ]
+  },
+  {
+    "id": "project",
+    "group": "team",
+    "title": "Project dependencies, milestones and help",
+    "summary": "Map what depends on what, review bottlenecks and coordinate capacity through optional sharing.",
+    "description": "The Project tab adds a project-level view of shared tasks. Its forecasts use shared work, dependencies and voluntarily supplied availability rather than exposing personal calendars.",
+    "location": "Groups → select a group → Project",
+    "tryIt": "Map task dependencies, create a milestone and review bottlenecks. Share only the capacity information your team needs, or ask for help with a specific handoff.",
+    "points": [
+      "Add or remove task dependencies to describe the order of shared work.",
+      "Create milestones with due dates, linked tasks and completion criteria; review and confirm their status.",
+      "Inspect bottlenecks, estimated finish dates, deadline slack and suggested next steps.",
+      "Optionally share daily capacity, how long it is available and remaining effort for assigned work.",
+      "Send help requests, reply and record acceptance without automatically reassigning the task.",
+      "Forecasts are rule-based estimates from shared information, not a team success probability."
+    ]
+  },
+  {
+    "id": "search-and-alerts",
+    "group": "access",
+    "title": "Search and in-app notifications",
+    "summary": "Find plans from the header and revisit recent app messages from the notification bell.",
+    "description": "Shared dashboard controls keep navigation and recent activity messages close at hand while you work in different areas of the app.",
+    "location": "Dashboard header → Search your plans / notification bell",
+    "tryIt": "Search for part of a plan title or category and select a result to open that plan’s date. Open the bell to read recent app messages.",
+    "points": [
+      "Search your saved plans by title or category without opening each date first.",
+      "Select a search result to open its matching plan in the list.",
+      "Review recent success, information, warning and error messages from app actions.",
+      "See an unread badge and mark messages read by opening the notification menu.",
+      "These are in-app messages, not scheduled push reminders."
+    ]
+  },
+  {
+    "id": "account",
+    "group": "access",
+    "title": "Sign-in, onboarding and your profile",
+    "summary": "Use Google or email sign-in and keep one account across desktop and phone.",
+    "description": "An account keeps your plans, outcomes and preferences together. New users can set up a profile and use the same credentials on every supported browser.",
+    "location": "Sign in / Create an account · Settings → Profile & planning",
+    "tryIt": "Create an account with Google or email. Confirm email if prompted, sign in and set your preferred profile details.",
+    "points": [
+      "Sign in with Google or email and password; use password recovery when needed.",
+      "Complete the account/profile onboarding flow.",
+      "Update your name and profile photo from profile settings.",
+      "Use the same account on desktop and the installed mobile web app.",
+      "Personal plans and outcomes are scoped to your signed-in account."
+    ]
+  },
+  {
+    "id": "settings",
+    "group": "access",
+    "title": "Planning preferences and record export",
+    "summary": "Set default durations and availability, or download your personal records.",
+    "description": "Settings lets you adapt the app to your routine and take a copy of your data with you.",
+    "location": "Settings → Profile & planning / Your records",
+    "tryIt": "Set a default duration and daily availability. Choose Download records when you want a copy of your plans and history.",
+    "points": [
+      "Set the default plan duration used by Quick Add.",
+      "Save your daily availability window for time suggestions.",
+      "Open connected calendar settings from the same page.",
+      "Download personal plans, execution history and saved profile information as JSON.",
+      "Replay the app tutorial whenever you need a refresher."
+    ]
+  },
+  {
+    "id": "google-calendar",
+    "group": "access",
+    "title": "Optional Google Calendar connection",
+    "summary": "Send HabitTrace plans to Google Calendar and check external busy time in supported planning tools.",
+    "description": "Calendar export is one-way: HabitTrace sends its tasks to Google Calendar. Supported scheduling flows can also consult external busy times without importing those events as HabitTrace tasks.",
+    "location": "Settings → Connected calendars → Manage integrations",
+    "tryIt": "Connect Google Calendar, approve its requested access, and use Sync now to synchronize existing plans. Disconnect when you no longer need the connection.",
+    "points": [
+      "Create, update and remove corresponding Google events as HabitTrace tasks change.",
+      "Use Sync now to synchronize existing tasks and review the connection state.",
+      "Read external busy intervals for new-plan previews, generated schedules and group personal planning when connected.",
+      "External events are not imported as HabitTrace tasks; edits in Google do not rewrite HabitTrace plans.",
+      "Disconnect the connection from Integrations. Other listed integrations may remain unavailable."
+    ],
+    "qualifier": "Optional · one-way export"
+  },
+  {
+    "id": "mobile",
+    "group": "access",
+    "title": "Mobile web app and home-screen installation",
+    "summary": "Use the responsive phone layout or install HabitTrace from a supported browser.",
+    "description": "HabitTrace is a progressive web app using the same account and data as the desktop website. The phone layout prioritizes quick planning and outcome recording.",
+    "location": "Open HabitTrace in a phone browser · browser install / Add to Home Screen",
+    "tryIt": "Sign in on your phone, add HabitTrace to your home screen using the browser’s installation option, and open it from the new icon.",
+    "points": [
+      "Use phone-friendly Today, Plans, Calendar, Groups and More navigation.",
+      "Add plans, record outcomes and edit details in mobile forms.",
+      "Switch between month and week calendar views on phone.",
+      "Install from a supported iOS or Android browser; installation options depend on the browser.",
+      "An offline fallback explains connection loss. Loading and saving plans requires a connection.",
+      "This is a web/PWA experience; native app-store apps, push notifications and offline editing are not currently provided."
+    ],
+    "highlight": true
+  },
+  {
+    "id": "tutorial",
+    "group": "access",
+    "title": "Guided tour and written tutorial",
+    "summary": "Learn the main workflow through a screenshot guide and replayable in-app pointers.",
+    "description": "Start with the public written tutorial, then follow the in-app walkthrough on real screens. Both explain how to plan, record an outcome and review what you have learned.",
+    "location": "Website → Tutorial · Settings → Tutorial → Replay tutorial",
+    "tryIt": "Read the five-step guide or choose Replay tutorial in Settings. Follow the highlighted controls, use Next and close the tour whenever you are ready.",
+    "points": [
+      "Read the public tutorial without creating an account.",
+      "Follow screenshots for Today, outcome recording and Insights.",
+      "Use the new-user walkthrough across Today, Plans, Calendar, Insights, Groups, Coach, Levels and Settings.",
+      "Replay the interactive tour later without resetting your account or plans."
+    ]
+  }
 ];
 
 export const comparison: ComparisonRow[] = [
@@ -346,7 +589,7 @@ export const comparison: ComparisonRow[] = [
 /** Stated plainly so the site does not overpromise. */
 export const limitations: string[] = [
   "Success estimates are experimental guidance, not validated probabilities.",
-  "Google Calendar synchronization is one-way, from HabitTrace to Google.",
+  "Google Calendar exports plans one way. Busy-time checks do not import external events as HabitTrace tasks.",
   "Push notifications and offline editing are not available.",
 ];
 
@@ -408,13 +651,13 @@ export const architecture: {
     },
     {
       name: "Google Calendar API",
-      role: "Optional one-way export of tasks as calendar events.",
+      role: "Optional plan export and external busy-time checks for supported scheduling flows.",
     },
   ],
   notes: [
     "Scheduling rules, not the AI, are responsible for removing time conflicts and enforcing planning hours.",
     "Recording an outcome updates the personal adjustment straight away. It does not retrain the shared model.",
-    "The shared prediction model is trained on synthetic data. Its estimates are presented in the app as experimental.",
+    "The shared AI V2 prediction model is trained on synthetic data. Its estimates are presented in the app as experimental.",
   ],
 };
 
