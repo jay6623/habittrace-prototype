@@ -5,16 +5,27 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ...dependencies.ai_services import get_ai_time_recommendation_service
+from ...dependencies.ai_services import get_ai_time_recommendation_service, get_time_preview_service
 from ...dependencies.auth import CurrentUserId
 from ...schemas.ai_time_recommendation import (
     TimeRecommendationCreate,
     TimeRecommendationResponse,
     TimeRecommendationSelect,
 )
+from ...schemas.time_preview import TimePreviewCreate, TimePreviewResponse
 from ...services.ai_time_recommendation_service import AITimeRecommendationService
+from ...services.time_preview_service import TimePreviewService
 
 router = APIRouter()
+
+
+@router.post("/time-recommendations/preview", response_model=TimePreviewResponse)
+def preview_time_recommendations(
+    body: TimePreviewCreate,
+    user_id: CurrentUserId,
+    service: Annotated[TimePreviewService, Depends(get_time_preview_service)],
+) -> dict:
+    return service.preview(user_id, body)
 
 
 @router.post(

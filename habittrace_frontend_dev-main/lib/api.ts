@@ -776,6 +776,50 @@ export async function createTimeRecommendation(
   );
 }
 
+export interface NewPlanTimeInput {
+  title: string;
+  category: string;
+  durationMinutes: number;
+  importance: number;
+  energyLevel: number;
+  focusLevel: number;
+  date: string;
+  earliestTime: string;
+  latestTime: string;
+}
+
+export interface TimePreview {
+  candidates: {
+    start: string;
+    end: string;
+    rank: number;
+    success_probability: number | null;
+    personalized: boolean;
+    history_samples: number;
+  }[];
+  warnings: string[];
+}
+
+/** Preview only: this endpoint creates neither a task nor an AI plan snapshot. */
+export function previewNewPlanTimes(input: NewPlanTimeInput): Promise<TimePreview> {
+  return apiFetch<TimePreview>("/api/v2/ai/time-recommendations/preview", {
+    method: "POST",
+    body: JSON.stringify({
+      title: input.title.trim(),
+      category: input.category,
+      duration_minutes: input.durationMinutes,
+      importance: input.importance,
+      energy_level: input.energyLevel,
+      focus_level: input.focusLevel,
+      earliest_start: parsePlannedStart(input.earliestTime, input.date),
+      latest_end: parsePlannedStart(input.latestTime, input.date),
+      timezone_name: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      slot_interval_minutes: 15,
+      minimum_buffer_minutes: 15,
+    }),
+  });
+}
+
 export async function selectTimeCandidate(
   recommendationId: string,
   candidateId: string,

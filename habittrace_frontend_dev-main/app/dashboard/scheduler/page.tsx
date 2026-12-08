@@ -29,6 +29,7 @@ import { notifyDataChanged, useDataRefresh } from "@/lib/refresh";
 import { useToast } from "@/components/ui/toast";
 import { findFreeSlots, overlappingTasks } from "@/lib/scheduling";
 import { supabase } from "@/lib/supabase";
+import NewPlanTimeFinder from "@/components/new-plan-time-finder";
 
 export default function SchedulerPage() {
   return (
@@ -39,6 +40,7 @@ export default function SchedulerPage() {
 }
 function Scheduler() {
   const params = useSearchParams();
+  const [mode, setMode] = useState<"new" | "existing">(params.get("task") ? "existing" : "new");
   const { user } = useAuth();
   const toast = useToast();
   const [preferences, setPreferences] = useState<Preferences>(() =>
@@ -134,6 +136,7 @@ function Scheduler() {
     )
       setDate(day);
     setSelected(params.get("task"));
+    if (params.get("task")) setMode("existing");
   }, [params]);
   const task = tasks.find((t) => t.id === selected);
   const successPercent = prediction
@@ -270,7 +273,7 @@ function Scheduler() {
         <div>
           <h1 className="text-3xl font-bold">Make room in your day</h1>
           <p className="mt-2 text-sm text-slate-500">
-            Choose a plan to find a time with a 15-minute buffer.
+            Find a time for a new plan, or reschedule an existing plan with a 15-minute buffer.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -281,6 +284,7 @@ function Scheduler() {
             aria-label="Schedule date"
             className="field !w-auto"
             type="date"
+            disabled={saving}
             value={date}
             onChange={(e) => {
               if (e.target.value) setDate(e.target.value);
@@ -308,6 +312,7 @@ function Scheduler() {
             From
             <input
               type="time"
+              disabled={saving}
               className="field mt-2"
               value={preferences.workStart}
               onChange={(e) =>
@@ -319,6 +324,7 @@ function Scheduler() {
             Until
             <input
               type="time"
+              disabled={saving}
               className="field mt-2"
               value={preferences.workEnd}
               onChange={(e) =>
@@ -341,7 +347,13 @@ function Scheduler() {
           </p>
         )}
       </section>
-      {loading ? (
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Find time for">
+        <button type="button" className={mode === "new" ? "btn-primary" : "btn-secondary"} aria-pressed={mode === "new"} disabled={saving} onClick={() => setMode("new")}>New plan</button>
+        <button type="button" className={mode === "existing" ? "btn-primary" : "btn-secondary"} aria-pressed={mode === "existing"} disabled={saving} onClick={() => setMode("existing")}>Existing plan</button>
+      </div>
+      {mode === "new" ? (
+        <NewPlanTimeFinder date={date} preferences={preferences} onCreated={() => { void load(); }} onSavingChange={setSaving} />
+      ) : loading ? (
         <p role="status">Loading schedule…</p>
       ) : error ? (
         <div role="alert" className="panel">

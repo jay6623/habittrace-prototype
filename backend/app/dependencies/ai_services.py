@@ -24,7 +24,19 @@ from ..services.daily_schedule_service import DailyScheduleService
 from ..services.google_calendar_service import GoogleCalendarService
 from ..services.personalization_service import PersonalizationService
 from ..services.task_service import TaskService
+from ..services.time_preview_service import TimePreviewService
 from .database import get_ai_database, get_primary_database
+
+
+def get_time_preview_service(
+    db: Annotated[Client, Depends(get_primary_database)],
+) -> TimePreviewService:
+    return TimePreviewService(
+        TaskService(db),
+        get_ai_v2_ml_service(),
+        PersonalizationService(PersonalizationRepository(db)),
+        GoogleCalendarService(db),
+    )
 
 
 def get_ai_plan_service(
