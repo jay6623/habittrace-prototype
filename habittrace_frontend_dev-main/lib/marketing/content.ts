@@ -110,8 +110,8 @@ export const site = {
     "HabitTrace is a planning app that records how your plans actually turn out, shows the patterns behind them, and uses that history to help you plan the next one.",
   affiliation: "University of Utah Computer Science Capstone",
   /**
-   * While true, every page shows a review banner and asks search engines not
-   * to index it. Set to false only after team details, screenshots, demo
+   * While true, public pages ask search engines not to index them.
+   * Set to false only after team details, screenshots, demo
    * links and the assignment requirements have been verified.
    */
   inReview: true,

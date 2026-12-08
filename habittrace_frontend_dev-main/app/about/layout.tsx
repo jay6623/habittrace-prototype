@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import CtaBand from "@/components/marketing/cta-band";
-import ReviewBanner from "@/components/marketing/review-banner";
 import SiteFooter from "@/components/marketing/site-footer";
 import SiteHeader from "@/components/marketing/site-header";
 import { site } from "@/lib/marketing/content";
@@ -66,7 +65,6 @@ export default function AboutLayout({
       >
         Skip to content
       </a>
-      <ReviewBanner />
       <SiteHeader />
       {/* Not "main-content": the app's global CSS styles that id for the dashboard. */}
       <main id="content" className="flex-1">
