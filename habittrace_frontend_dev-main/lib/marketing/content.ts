@@ -898,7 +898,7 @@ export const demo: {
   resources: [
     {
       title: "New user tutorial",
-      description: "Get started in five short steps, with screenshots and links to the built-in guided tour.",
+      description: "Follow five short tutorial pages with screenshots, practice tasks, completion checks and links to the built-in guided tour.",
       href: "/about/tutorial",
     },
     {
