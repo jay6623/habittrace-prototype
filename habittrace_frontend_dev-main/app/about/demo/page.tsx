@@ -112,23 +112,30 @@ export default function DemoPage() {
             title={demo.video.title}
           />
           <div className="mt-10">
-            {demo.video.embedUrl ? (
+            <div className="relative aspect-video w-full overflow-hidden rounded-3xl bg-slate-950">
               <iframe
                 src={demo.video.embedUrl}
-                title={`${site.name}: ${demo.video.title}`}
+                title={`${demo.video.title} (video, ${demo.video.duration})`}
                 loading="lazy"
-                allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
-                className="aspect-video w-full rounded-3xl border-0 bg-slate-950"
+                className="absolute inset-0 h-full w-full border-0"
               />
-            ) : (
-              <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                <PendingTag>Video pending</PendingTag>
-                <p className="max-w-sm text-sm leading-6 text-slate-500">
-                  {demo.video.note}
-                </p>
-              </div>
-            )}
+            </div>
+            <p className="mt-4 text-sm text-slate-500">
+              <a
+                href={demo.video.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-950 hover:decoration-slate-500 focus-visible:outline-2 focus-visible:outline-emerald-700"
+              >
+                Watch on YouTube
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <span className="ml-2">· {demo.video.duration}</span>
+            </p>
           </div>
         </Container>
       </section>

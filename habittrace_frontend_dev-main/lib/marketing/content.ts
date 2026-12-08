@@ -631,7 +631,12 @@ export const team: {
 export const demo: {
   intro: string;
   access: { heading: string; body: string };
-  video: { title: string; embedUrl: string | null; note: string };
+  video: {
+    title: string;
+    embedUrl: string;
+    watchUrl: string;
+    duration: string;
+  };
   resources: Resource[];
 } = {
   intro:
@@ -641,9 +646,11 @@ export const demo: {
     body: "HabitTrace runs in the browser. Sign in with Google or create an account with an email address, then add your first plan from the Today screen.",
   },
   video: {
-    title: "Product walkthrough",
-    embedUrl: null,
-    note: "The demo video will be embedded here once the final recording is approved.",
+    title: "HabitTrace – Capstone Final Demo",
+    // Privacy-enhanced embed: YouTube sets no cookies until playback starts.
+    embedUrl: "https://www.youtube-nocookie.com/embed/NOLhkilULxk",
+    watchUrl: "https://youtu.be/NOLhkilULxk",
+    duration: "10:14",
   },
   resources: [
     {
@@ -670,8 +677,8 @@ export const demo: {
     },
     {
       title: "Demo video",
-      description: "Link to be added once the recording is published.",
-      href: null,
+      description: "Watch the Capstone final demo on YouTube (10:14).",
+      href: "https://youtu.be/NOLhkilULxk",
       external: true,
     },
     {
